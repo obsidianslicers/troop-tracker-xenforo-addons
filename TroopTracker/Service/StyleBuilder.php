@@ -154,8 +154,22 @@ class StyleBuilder
     private function writeExtraLess(\XF\Entity\Style $style, array $c): void
     {
         $text = $c['body_color'] ?? '#ffffff';
-        $link = $c['primary'] ?? $text;
         $navbar = $c['navbar_bg'] ?? ($c['body_bg'] ?? '#101010');
+        $primary = $c['primary'] ?? '#2577b1';
+        $surfaces = array_values(array_filter([
+            $c['body_bg'] ?? null, $c['content_bg'] ?? null, $c['card_bg'] ?? null,
+            $c['card_cap_bg'] ?? null, $navbar,
+        ]));
+        $link = self::legible($primary, $surfaces, '#ffffff');
+        $lighter = self::mix($primary, '#ffffff', 10);
+        $buttonHover = self::contrast('#ffffff', $lighter) >= 4.5
+            ? $lighter
+            : self::legible($primary, ['#ffffff'], '#000000');
+        // Only styles whose primary buttons carry white text get a hover of their own.
+        $buttonRule = (self::contrast('#ffffff', $primary) ?? 0) >= 4.5
+            ? ".button.button--primary:not(.is-disabled):hover, a.button.button--primary:hover"
+                . " { background: {$buttonHover}; color: #ffffff; }"
+            : '';
 
         $less = <<<LESS
 // Written by Troop Tracker's style builder; building again replaces it.
@@ -170,6 +184,9 @@ class StyleBuilder
 .node:not(.node--unread) .node-icon i { color: fade({$text}, 40%); }
 .button:not(.button--primary):not(.button--cta), a.button:not(.button--primary):not(.button--cta) { color: {$text}; }
 .bbWrapper a, .bbWrapper a.link { color: {$link}; }
+.block-tabHeader .tabs-tab:not(.is-readonly):hover { color: {$text}; background: fade({$text}, 10%); }
+.block-filterBar .filterBar-filterToggle:hover { color: {$text}; background: fade({$text}, 10%); }
+{$buttonRule}
 LESS;
 
         $template = \XF::finder('XF:Template')
@@ -204,31 +221,92 @@ LESS;
      */
     public static function readable(string $color, string $background, string $fallback): string
     {
-        $luminance = function (string $hex): ?float {
-            if (!preg_match('/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i', trim($hex), $m)) {
-                return null;
+        $ratio = self::contrast($color, $background);
+
+        return $ratio === null || $ratio >= 3 ? $color : $fallback;
+    }
+
+    /**
+     * Moves a colour towards white (or black) until it reads at the given contrast on every
+     * background, so a hover colour that is darker than its link can't sink into the page.
+     *
+     * @param array<int, string> $backgrounds
+     */
+    public static function legible(string $color, array $backgrounds, string $towards, float $min = 4.5): string
+    {
+        $current = $color;
+
+        for ($step = 0; $step <= 20; $step++) {
+            $ratios = array_map(fn (string $bg): ?float => self::contrast($current, $bg), $backgrounds);
+
+            if (in_array(null, $ratios, true) || min($ratios) >= $min) {
+                return $current;
             }
 
-            $h = strlen($m[1]) === 3 ? preg_replace('/(.)/', '$1$1', $m[1]) : $m[1];
-            $channels = array_map(function (string $pair): float {
-                $v = hexdec($pair) / 255;
+            $current = self::mix($color, $towards, ($step + 1) * 5);
+        }
 
-                return $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
-            }, str_split($h, 2));
+        return $towards;
+    }
 
-            return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
-        };
+    public static function contrast(string $a, string $b): ?float
+    {
+        $la = self::luminance($a);
+        $lb = self::luminance($b);
 
-        $a = $luminance($color);
-        $b = $luminance($background);
+        if ($la === null || $lb === null) {
+            return null;
+        }
+
+        return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+    }
+
+    private static function luminance(string $hex): ?float
+    {
+        $rgb = self::rgb($hex);
+
+        if ($rgb === null) {
+            return null;
+        }
+
+        $channels = array_map(function (int $c): float {
+            $v = $c / 255;
+
+            return $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+        }, $rgb);
+
+        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+    }
+
+    /**
+     * @return array<int, int>|null
+     */
+    private static function rgb(string $hex): ?array
+    {
+        if (!preg_match('/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i', trim($hex), $m)) {
+            return null;
+        }
+
+        $h = strlen($m[1]) === 3 ? preg_replace('/(.)/', '$1$1', $m[1]) : $m[1];
+
+        return array_map('hexdec', str_split($h, 2));
+    }
+
+    private static function mix(string $color, string $towards, int $percent): string
+    {
+        $a = self::rgb($color);
+        $b = self::rgb($towards);
 
         if ($a === null || $b === null) {
             return $color;
         }
 
-        $ratio = (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+        $out = '#';
+        foreach ([0, 1, 2] as $i) {
+            $out .= sprintf('%02x', (int) round($a[$i] + ($b[$i] - $a[$i]) * $percent / 100));
+        }
 
-        return $ratio >= 3 ? $color : $fallback;
+        return $out;
     }
 
     private function rebuildPropertyMap(): void
@@ -283,6 +361,9 @@ LESS;
         $content = $get('content_bg', $body);
         $card = $get('card_bg', $content);
         $cardCap = $get('card_cap_bg', $card);
+        $surfaces = array_values(array_unique([$body, $content, $card, $cardCap, $navbar]));
+        $link = self::legible($primary, $surfaces, '#ffffff');
+        $linkHover = self::legible($get('primary_hover', $primary), $surfaces, '#ffffff');
 
         return [
             'styleType' => 'dark',
@@ -307,8 +388,8 @@ LESS;
             'textColorMuted' => "fade($text, 60%)",
             'textColorEmphasized' => $get('heading_color', $text),
             'textColorAttention' => $get('warning', '#f1c40f'),
-            'linkColor' => $primary,
-            'linkHoverColor' => $get('primary_hover', $primary),
+            'linkColor' => $link,
+            'linkHoverColor' => $linkHover,
             'borderColor' => $border,
             'borderColorFaint' => "fade($border, 40%)",
             'borderColorLight' => "fade($border, 60%)",
