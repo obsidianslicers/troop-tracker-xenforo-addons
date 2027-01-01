@@ -22,6 +22,11 @@ class Setup extends AbstractSetup
         'ObsidianSlicers\TroopTracker\XF\Pub\Controller\Attachment',
     ];
 
+    public function installStep1(): void
+    {
+        $this->createTrackerCacheTable();
+    }
+
     public function upgrade1020170Step1(): void
     {
         $placeholders = implode(', ', array_fill(0, count(self::RETIRED_EXTENSIONS), '?'));
@@ -32,5 +37,35 @@ class Setup extends AbstractSetup
         );
 
         \XF::repository('XF:ClassExtension')->rebuildExtensionCache();
+    }
+
+    public function upgrade1030070Step1(): void
+    {
+        $this->createTrackerCacheTable();
+    }
+
+    public function uninstallStep1(): void
+    {
+        $this->schemaManager()->dropTable('xf_tt_tracker_cache');
+    }
+
+    /**
+     * Troop Tracker's answers for event boxes, trooper cards and the upcoming troops widget,
+     * kept for a few minutes (see Service\TrackerApi).
+     */
+    private function createTrackerCacheTable(): void
+    {
+        $schema = $this->schemaManager();
+
+        if ($schema->tableExists('xf_tt_tracker_cache')) {
+            return;
+        }
+
+        $schema->createTable('xf_tt_tracker_cache', function (\XF\Db\Schema\Create $table) {
+            $table->addColumn('cache_key', 'varbinary', 64)->primaryKey();
+            $table->addColumn('data', 'mediumblob');
+            $table->addColumn('expires_at', 'int');
+            $table->addKey('expires_at');
+        });
     }
 }

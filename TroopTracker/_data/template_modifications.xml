@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<template_modifications/>
+<template_modifications>
+  <modification type="public" template="message_macros" modification_key="tt_trooper_card" description="Troop Tracker trooper card under each poster" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:if is="$extras.custom_fields">]]></find>
+    <replace><![CDATA[<xf:callback class="ObsidianSlicers\TroopTracker\Template\TrooperCard" method="renderCard" params="[$user]"></xf:callback>
+$0]]></replace>
+  </modification>
+</template_modifications>

@@ -1,2 +1,151 @@
 <?xml version="1.0" encoding="utf-8"?>
-<templates/>
+<templates>
+  <template type="admin" title="widget_def_options_tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[<hr class="formRowSep" />
+
+<xf:numberboxrow name="options[limit]" value="{$options.limit}" min="1" max="10"
+	label="{{ phrase('tt_number_of_troops') }}" />]]></template>
+  <template type="public" title="tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:css src="tt_tracker.less" />
+
+<div class="ttEventBox">
+	<div class="ttEventBox-header">
+		<a href="{$eventUrl}" class="ttEventBox-name">{$event.name}</a>
+		<span class="label {{ $event.is_open ? 'label--green' : 'label--subtle' }}">{$event.status_label}</span>
+	</div>
+	<div class="ttEventBox-date">{$event.date}</div>
+
+	<xf:if is="$event.shifts is not empty">
+		<ul class="listPlain ttEventBox-shifts">
+			<xf:foreach loop="$event.shifts" value="$shift">
+				<li>
+					<span class="ttEventBox-time">{$shift.time}</span>
+					<span class="ttEventBox-spots">
+						<xf:if is="$shift.spots_left === null">
+							{{ phrase('tt_open') }}
+						<xf:elseif is="$shift.spots_left > 0" />
+							{{ phrase('tt_spots_left_x', {'count': number($shift.spots_left)}) }}
+						<xf:else />
+							{{ phrase('tt_full') }}
+						</xf:if>
+						<xf:if is="$shift.stand_by">
+							&middot; {{ phrase('tt_stand_by_x', {'count': number($shift.stand_by)}) }}
+						</xf:if>
+					</span>
+				</li>
+			</xf:foreach>
+		</ul>
+	</xf:if>
+
+	<div class="ttEventBox-footer">
+		<xf:if is="$event.signed_up">
+			<span class="ttEventBox-going">{{ phrase('tt_you_are_going') }}</span>
+			<a href="{$eventUrl}">{{ phrase('tt_view_on_the_tracker') }}</a>
+		<xf:elseif is="$event.is_open" />
+			<xf:button href="{$eventUrl}" class="button--cta">{{ phrase('tt_sign_up') }}</xf:button>
+		<xf:else />
+			<a href="{$eventUrl}">{{ phrase('tt_view_on_the_tracker') }}</a>
+		</xf:if>
+	</div>
+</div>]]></template>
+  <template type="public" title="tt_tracker.less" version_id="1030070" version_string="1.3.0"><![CDATA[.ttEventBox
+{
+	margin: @xf-paddingMedium 0;
+	padding: @xf-paddingLarge;
+	border: @xf-borderSize solid @xf-borderColor;
+	border-radius: @xf-borderRadiusMedium;
+	background: @xf-contentAltBg;
+	max-width: 480px;
+}
+
+.ttEventBox-header
+{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: @xf-paddingMedium;
+}
+
+.ttEventBox-name
+{
+	font-weight: @xf-fontWeightHeavy;
+	font-size: @xf-fontSizeLarge;
+}
+
+.ttEventBox-date,
+.ttEventBox-spots
+{
+	color: @xf-textColorMuted;
+}
+
+.ttEventBox-shifts
+{
+	margin: @xf-paddingMedium 0;
+
+	li
+	{
+		display: flex;
+		justify-content: space-between;
+		gap: @xf-paddingMedium;
+		padding: 2px 0;
+	}
+}
+
+.ttEventBox-footer
+{
+	display: flex;
+	align-items: center;
+	gap: @xf-paddingLarge;
+	margin-top: @xf-paddingMedium;
+}
+
+.ttEventBox-going
+{
+	font-weight: @xf-fontWeightHeavy;
+	color: @xf-successColor;
+}
+
+.block-body .ttEventBox
+{
+	margin: 0;
+	border: 0;
+	max-width: none;
+}
+
+.ttTrooperCard
+{
+	margin-top: @xf-paddingSmall;
+	font-size: @xf-fontSizeSmaller;
+}]]></template>
+  <template type="public" title="tt_trooper_card" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:css src="tt_tracker.less" />
+
+<div class="ttTrooperCard">
+	<a href="{$url}">{{ phrase('tt_troops_x', {'count': number($card.troops)}) }}</a>
+</div>]]></template>
+  <template type="public" title="tt_widget_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[<div class="block" {{ widget_data($widget) }}>
+	<div class="block-container">
+		<h3 class="block-minorHeader">{$title}</h3>
+		<div class="block-body">
+			{$box|raw}
+		</div>
+	</div>
+</div>]]></template>
+  <template type="public" title="tt_widget_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[<div class="block" {{ widget_data($widget) }}>
+	<div class="block-container">
+		<h3 class="block-minorHeader"><a href="{$allUrl}">{$title}</a></h3>
+		<xf:if is="$events is not empty">
+			<ul class="block-body">
+				<xf:foreach loop="$events" value="$event">
+					<li class="block-row">
+						<a href="{$event.url}">{$event.name}</a>
+						<div class="contentRow-minor">{$event.date}</div>
+					</li>
+				</xf:foreach>
+			</ul>
+			<div class="block-footer">
+				<a href="{$allUrl}">{{ phrase('tt_all_troops') }}</a>
+			</div>
+		<xf:else />
+			<div class="block-body block-row">{{ phrase('tt_no_upcoming_troops') }}</div>
+		</xf:if>
+	</div>
+</div>]]></template>
+</templates>

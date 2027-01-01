@@ -44,6 +44,18 @@ ObsidianSlicers/TroopTracker/
 │   ├── UpgradeStats.php                DB queries for upgrade/donation data
 │   └── UserGroups.php                  DB queries for user group membership
 │
+├── BbCode/EventBox.php                 [TROOPTRACKER=id] live event box
+├── Cron/PruneTrackerCache.php          Clears old tracker answers hourly
+├── Option/TrackerUrl.php               Checks the Tracker URL option
+├── Pub/Controller/Thread.php           Loads a thread page's trooper cards in one request
+├── Service/
+│   ├── EventBox.php                    Renders the event box
+│   └── TrackerApi.php                  Reads the tracker's forum API, with a 5-minute cache
+├── Template/TrooperCard.php            Trooper card under each poster
+├── Widget/
+│   ├── EventBox.php                    Event box in the thread sidebar
+│   └── UpcomingTroops.php              Next open troops
+│
 └── _data/
     ├── routes.xml                      All 4 API route definitions
     ├── api_scopes.xml                  upgrades:read, usergroups:read, smilie:read
@@ -78,6 +90,22 @@ The add-on can put a **Tracker** tab in the forum's navigation. Members who clic
 3. Turn on **Show Tracker tab**.
 
 The tab is off until then, so upgrading changes nothing on its own. Rename or move it under **Setup > Public navigation**.
+
+### Live troops on the forum (1.3.0)
+
+With a read key, the forum can show live tracker data. It needs Troop Tracker's XenForo plugin 1.2.0 or newer.
+
+1. On Troop Tracker, open **Command Staff > Plugins**, open the XenForo plugin's settings and set a long random **Forum read key**.
+2. On the forum, go to **Admin > Setup > Options > Troop Tracker**, set **Tracker URL**, and paste the same key into **Tracker read key**.
+
+Then any of these can be turned on:
+
+- **Event box in a post:** `[TROOPTRACKER=123][/TROOPTRACKER]` shows event 123's status, each shift with spots left, and a **Sign up** button. A member already going sees "You're going". If the tracker can't be reached, it shows a link instead.
+- **Event box widget:** add the **Troop Tracker: event box** widget to the *Thread view: Sidebar* position under **Appearance > Widgets**. It shows the box on any thread a tracker event is linked to, and nothing on other threads.
+- **Upcoming troops widget:** add **Troop Tracker: upcoming troops** anywhere (the forum list sidebar works well) and pick how many troops to show.
+- **Trooper cards:** turn on **Show trooper cards on posts** to show each poster's troop count under their name in threads, linked to their service record. Minors and troopers who aren't active never get a card.
+
+Every link opens the tracker through `/go`, so members arrive signed in. Answers from the tracker are kept for 5 minutes in the `xf_tt_tracker_cache` table (30 minutes for a thread with no event), so a busy thread costs the tracker one request, and a slow tracker holds a page up for at most 3 seconds. An hourly cron entry clears old answers.
 
 ### Option B — CLI (recommended for development)
 

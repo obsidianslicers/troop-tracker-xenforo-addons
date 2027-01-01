@@ -8,4 +8,12 @@
     <default_value>0</default_value>
     <relation group_id="troopTracker" display_order="20"/>
   </option>
+  <option option_id="ttTrackerKey" edit_format="textbox" data_type="string" advanced="0">
+    <default_value></default_value>
+    <relation group_id="troopTracker" display_order="30"/>
+  </option>
+  <option option_id="ttShowTrooperCards" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>0</default_value>
+    <relation group_id="troopTracker" display_order="40"/>
+  </option>
 </options>

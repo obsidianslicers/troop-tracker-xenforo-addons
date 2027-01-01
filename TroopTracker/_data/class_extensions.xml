@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<class_extensions/>
+<class_extensions>
+  <extension from_class="XF\Pub\Controller\Thread" to_class="ObsidianSlicers\TroopTracker\Pub\Controller\Thread" execute_order="10" active="1"/>
+</class_extensions>

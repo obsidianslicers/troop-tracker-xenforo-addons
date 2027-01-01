@@ -1,11 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <phrases>
+  <phrase title="cron_entry.ttPruneTrackerCache" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: clear old tracker answers]]></phrase>
+  <phrase title="custom_bb_code_desc.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[Shows a live box for a Troop Tracker event: its status, each shift with spots left, and a Sign up button.]]></phrase>
+  <phrase title="custom_bb_code_example.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[[TROOPTRACKER=123][/TROOPTRACKER]]]></phrase>
+  <phrase title="custom_bb_code_output.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[]]></phrase>
+  <phrase title="custom_bb_code_title.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker event]]></phrase>
   <phrase title="nav.ttTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker]]></phrase>
   <phrase title="option.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Show Tracker tab]]></phrase>
+  <phrase title="option.ttShowTrooperCards" version_id="1030070" version_string="1.3.0"><![CDATA[Show trooper cards on posts]]></phrase>
+  <phrase title="option.ttTrackerKey" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker read key]]></phrase>
   <phrase title="option.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker URL]]></phrase>
   <phrase title="option_explain.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Adds a Tracker tab to the forum's navigation for signed-in members. It signs them in to Troop Tracker with their forum account. Needs the Tracker URL and Troop Tracker's XenForo plugin 1.2.0 or newer. Rename the tab under Setup > Public navigation.]]></phrase>
+  <phrase title="option_explain.ttShowTrooperCards" version_id="1030070" version_string="1.3.0"><![CDATA[Shows each poster's troop count under their name in threads, linking to their service record. Needs the Tracker read key.]]></phrase>
+  <phrase title="option_explain.ttTrackerKey" version_id="1030070" version_string="1.3.0"><![CDATA[The Forum read key from the XenForo plugin's settings on Troop Tracker (plugin 1.2.0 or newer). It lets the forum show live event boxes, trooper cards and upcoming troops. It can only read.]]></phrase>
   <phrase title="option_explain.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Your Troop Tracker's address, for example https://tracker.example.com.]]></phrase>
   <phrase title="option_group.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker]]></phrase>
   <phrase title="option_group_description.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Connects the forum to your Troop Tracker.]]></phrase>
   <phrase title="ttTrackerUrl_invalid" version_id="1030070" version_string="1.3.0"><![CDATA[Enter the tracker's full address, starting with https://.]]></phrase>
+  <phrase title="tt_all_troops" version_id="1030070" version_string="1.3.0"><![CDATA[All troops]]></phrase>
+  <phrase title="tt_full" version_id="1030070" version_string="1.3.0"><![CDATA[Full]]></phrase>
+  <phrase title="tt_no_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[No troops are open right now.]]></phrase>
+  <phrase title="tt_number_of_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Number of troops]]></phrase>
+  <phrase title="tt_open" version_id="1030070" version_string="1.3.0"><![CDATA[Open]]></phrase>
+  <phrase title="tt_sign_up" version_id="1030070" version_string="1.3.0"><![CDATA[Sign up]]></phrase>
+  <phrase title="tt_spots_left_x" version_id="1030070" version_string="1.3.0"><![CDATA[Spots left: {count}]]></phrase>
+  <phrase title="tt_stand_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Stand-by: {count}]]></phrase>
+  <phrase title="tt_troops_x" version_id="1030070" version_string="1.3.0"><![CDATA[Troops: {count}]]></phrase>
+  <phrase title="tt_view_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View on the tracker]]></phrase>
+  <phrase title="tt_view_this_troop_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View this troop on the tracker]]></phrase>
+  <phrase title="tt_you_are_going" version_id="1030070" version_string="1.3.0"><![CDATA[You're going]]></phrase>
+  <phrase title="widget_def.tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: event box]]></phrase>
+  <phrase title="widget_def.tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: upcoming troops]]></phrase>
+  <phrase title="widget_def_desc.tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[The live event box for a troop's thread. Put it in the thread view sidebar.]]></phrase>
+  <phrase title="widget_def_desc.tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[The next open troops on Troop Tracker.]]></phrase>
 </phrases>
