@@ -109,6 +109,71 @@ class TrackerApi
         );
     }
 
+    /**
+     * Asks the tracker for its themes, past the cache, for the dashboard's Test connection.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public static function testConnection(): array
+    {
+        if (!self::isConfigured()) {
+            return ['ok' => false, 'message' => (string) \XF::phrase('tt_connection_needs_url_and_key')];
+        }
+
+        $url = rtrim((string) \XF::options()->ttTrackerUrl, '/') . '/plugins/xenforo/forum-api/themes';
+
+        try {
+            $response = \XF::app()->http()->client()->get($url, [
+                'headers' => ['X-Tracker-Key' => (string) \XF::options()->ttTrackerKey, 'Accept' => 'application/json'],
+                'timeout' => self::TIMEOUT_SECONDS,
+                'connect_timeout' => self::TIMEOUT_SECONDS,
+                'http_errors' => false,
+            ]);
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'message' => (string) \XF::phrase('tt_connection_unreachable_x', ['error' => $e->getMessage()])];
+        }
+
+        $status = $response->getStatusCode();
+
+        if ($status === 200) {
+            return ['ok' => true, 'message' => (string) \XF::phrase('tt_connection_ok')];
+        }
+
+        // the tracker answers 404 for a wrong or missing read key, so it gives nothing away
+        return ['ok' => false, 'message' => (string) \XF::phrase(
+            $status === 404 ? 'tt_connection_bad_key' : 'tt_connection_http_x',
+            ['status' => $status]
+        )];
+    }
+
+    /**
+     * @return array{total: int, fresh: int, down: bool}
+     */
+    public static function cacheStats(): array
+    {
+        $db = \XF::db();
+
+        return [
+            'total' => (int) $db->fetchOne('SELECT COUNT(*) FROM xf_tt_tracker_cache WHERE cache_key <> ?', self::DOWN_KEY),
+            'fresh' => (int) $db->fetchOne(
+                'SELECT COUNT(*) FROM xf_tt_tracker_cache WHERE cache_key <> ? AND expires_at >= ?',
+                [self::DOWN_KEY, \XF::$time]
+            ),
+            'down' => (bool) $db->fetchOne(
+                'SELECT 1 FROM xf_tt_tracker_cache WHERE cache_key = ? AND expires_at >= ?',
+                [self::DOWN_KEY, \XF::$time]
+            ),
+        ];
+    }
+
+    /**
+     * Empties the cache, from the dashboard: every page asks the tracker again.
+     */
+    public static function clearAll(): void
+    {
+        \XF::db()->emptyTable('xf_tt_tracker_cache');
+    }
+
     private function markStale(?array $event): ?array
     {
         if ($event !== null && $this->stale) {

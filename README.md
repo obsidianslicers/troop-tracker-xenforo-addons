@@ -83,11 +83,15 @@ ObsidianSlicers/TroopTracker/
 1. Delete the leftover `src/addons/ObsidianSlicers/TroopTracker/XF/` folder on the server. XenForo does not remove files dropped from an add-on.
 2. If the older `TroopTrackerViewAttachment` add-on is installed, uninstall it. Troop Tracker loads forum attachments through the API key, so it is no longer needed.
 
+### Dashboard (1.3.0)
+
+**Admin > Troop Tracker** (its own section in the admin sidebar) is the add-on's dashboard: every setting, a **Test connection** button, which features and widgets are on, the Troop Tracker styles, any old TKID template edits, and the tracker cache with a button to clear it. The same settings are also under Setup > Options > Troop Tracker.
+
 ### Tracker tab (1.3.0)
 
 The add-on can put a **Tracker** tab in the forum's navigation. Members who click it land on Troop Tracker signed in with their forum account (XenForo may ask them to approve Troop Tracker first). It needs Troop Tracker's XenForo plugin 1.2.0 or newer.
 
-1. Go to **Admin > Setup > Options > Troop Tracker**.
+1. Go to **Admin > Troop Tracker**.
 2. Set **Tracker URL** to your tracker's address, for example `https://tracker.example.com`.
 3. Turn on **Show Tracker tab**.
 
@@ -98,7 +102,7 @@ The tab is off until then, so upgrading changes nothing on its own. Rename or mo
 With a read key, the forum can show live tracker data. It needs Troop Tracker's XenForo plugin 1.2.0 or newer.
 
 1. On Troop Tracker, open **Command Staff > Plugins**, open the XenForo plugin's settings and set a long random **Forum read key**.
-2. On the forum, go to **Admin > Setup > Options > Troop Tracker**, set **Tracker URL**, and paste the same key into **Tracker read key**.
+2. On the forum, go to **Admin > Troop Tracker**, set **Tracker URL**, and paste the same key into **Tracker read key**.
 
 Then any of these can be turned on:
 

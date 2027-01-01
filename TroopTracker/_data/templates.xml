@@ -1,5 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
+  <template type="admin" title="tt_dashboard" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:title>{{ phrase('tt_troop_tracker') }}</xf:title>
+<xf:description>{{ phrase('tt_dashboard_explain') }}</xf:description>
+
+<div class="block">
+	<div class="block-container">
+		<h2 class="block-header">{{ phrase('tt_connection') }}</h2>
+		<div class="block-body">
+			<xf:formrow label="{{ phrase('tt_addon_version') }}">{$version.version_string}</xf:formrow>
+			<xf:formrow label="{{ phrase('option.ttTrackerUrl') }}">
+				<xf:if is="$urlSet"><a href="{$xf.options.ttTrackerUrl}" target="_blank">{$xf.options.ttTrackerUrl}</a><xf:else /><span class="u-muted">{{ phrase('tt_not_set') }}</span></xf:if>
+			</xf:formrow>
+			<xf:formrow label="{{ phrase('option.ttTrackerKey') }}">
+				<xf:if is="$configured">{{ phrase('tt_set') }}<xf:else /><span class="u-muted">{{ phrase('tt_not_set') }}</span></xf:if>
+			</xf:formrow>
+			<xf:if is="$connection">
+				<xf:formrow label="{{ phrase('tt_connection') }}">
+					<span class="{{ $connection.ok ? 'u-muted' : 'u-error' }}"><xf:fa icon="{{ $connection.ok ? 'fa-check-circle' : 'fa-exclamation-triangle' }}" /> {$connection.message}</span>
+				</xf:formrow>
+			<xf:elseif is="$cache.down" />
+				<xf:formrow label="{{ phrase('tt_connection') }}"><span class="u-error"><xf:fa icon="fa-exclamation-triangle" /> {{ phrase('tt_tracker_down_now') }}</span></xf:formrow>
+			</xf:if>
+		</div>
+		<div class="block-footer">
+			<xf:form action="{{ link('troop-tracker/test') }}" class="u-inline">
+				<xf:button type="submit" class="button--small" icon="refresh">{{ phrase('tt_test_connection') }}</xf:button>
+			</xf:form>
+		</div>
+	</div>
+</div>
+
+<xf:if is="$group">
+	<xf:macro template="option_macros" name="option_form_block" arg-group="{$group}" arg-options="{$options}" />
+</xf:if>
+
+<div class="block">
+	<div class="block-container">
+		<h2 class="block-header">{{ phrase('tt_features') }}</h2>
+		<div class="block-body">
+			<xf:formrow label="{{ phrase('tt_event_box_in_threads') }}" explain="{{ phrase('tt_event_box_in_threads_explain') }}">
+				<xf:if is="$configured">{{ phrase('tt_on') }}<xf:else /><span class="u-muted">{{ phrase('tt_needs_read_key') }}</span></xf:if>
+			</xf:formrow>
+			<xf:formrow label="{{ phrase('tt_widget_event_box') }}" explain="{{ phrase('tt_widget_event_box_explain') }}">
+				<xf:if is="$widgets.tt_event_box">{{ phrase('tt_placed_x', {'count': $widgets.tt_event_box}) }}<xf:else /><span class="u-muted">{{ phrase('tt_not_placed') }}</span></xf:if>
+				&middot; <a href="{{ link('widgets') }}">{{ phrase('tt_manage_widgets') }}</a>
+			</xf:formrow>
+			<xf:formrow label="{{ phrase('tt_widget_upcoming_troops') }}" explain="{{ phrase('tt_widget_upcoming_troops_explain') }}">
+				<xf:if is="$widgets.tt_upcoming_troops">{{ phrase('tt_placed_x', {'count': $widgets.tt_upcoming_troops}) }}<xf:else /><span class="u-muted">{{ phrase('tt_not_placed') }}</span></xf:if>
+				&middot; <a href="{{ link('widgets') }}">{{ phrase('tt_manage_widgets') }}</a>
+			</xf:formrow>
+			<xf:formrow label="{{ phrase('admin_navigation.ttTrackerStyles') }}" explain="{{ phrase('tt_styles_row_explain') }}">
+				{{ phrase('tt_styles_built_x', {'count': $builtStyles}) }}<xf:if is="$followDefault"> &middot; {{ phrase('tt_follows_tracker_default') }}</xf:if>
+				&middot; <a href="{{ link('troop-tracker-styles') }}">{{ phrase('tt_manage_styles') }}</a>
+			</xf:formrow>
+			<xf:if is="$oldEdits">
+				<xf:formrow label="{{ phrase('tt_old_tkid_edits') }}">
+					<span class="u-error">{{ phrase('tt_old_tkid_edits_found_x', {'count': $oldEdits}) }}</span>
+					&middot; <a href="{{ link('troop-tracker-styles') }}">{{ phrase('tt_remove_old_template_edits') }}</a>
+				</xf:formrow>
+			</xf:if>
+		</div>
+	</div>
+</div>
+
+<xf:form action="{{ link('troop-tracker/clear-cache') }}" class="block">
+	<div class="block-container">
+		<h2 class="block-header">{{ phrase('tt_tracker_cache') }}</h2>
+		<div class="block-body">
+			<xf:formrow label="{{ phrase('tt_saved_answers') }}" explain="{{ phrase('tt_tracker_cache_explain') }}">
+				{{ phrase('tt_cache_counts_x_y', {'fresh': $cache.fresh, 'total': $cache.total}) }}
+			</xf:formrow>
+		</div>
+		<xf:submitrow submit="{{ phrase('tt_clear_tracker_cache') }}" icon="delete" />
+	</div>
+</xf:form>]]></template>
   <template type="admin" title="tt_tracker_styles" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:title>{{ phrase('admin_navigation.ttTrackerStyles') }}</xf:title>
 
 <div class="blockMessage blockMessage--info">{{ phrase('tt_tracker_styles_explain') }}</div>
