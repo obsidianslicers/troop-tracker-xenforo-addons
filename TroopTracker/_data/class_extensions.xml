@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <class_extensions>
-  <extension from_class="XF\Api\Controller\Post" to_class="ObsidianSlicers\TroopTracker\Api\Controller\Post" execute_order="10" active="1"/>
+  <extension from_class="XF\Service\Post\EditorService" to_class="ObsidianSlicers\TroopTracker\Service\Post\EditorService" execute_order="10" active="1"/>
   <extension from_class="XF\Pub\Controller\Thread" to_class="ObsidianSlicers\TroopTracker\Pub\Controller\Thread" execute_order="10" active="1"/>
 </class_extensions>
