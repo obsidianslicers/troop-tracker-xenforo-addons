@@ -61,7 +61,7 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
      * status change or an edit), so the forum drops what it cached about that event and its live
      * box shows the change on the next page view. Only ever one event; nothing else is cleared.
      */
-    public function actionPostEventCache(ParameterBag $params): ApiResultReply
+    public function actionPostEventCache(ParameterBag $params): \XF\Mvc\Reply\AbstractReply
     {
         $eventId = $this->filter('event_id', 'uint');
 
