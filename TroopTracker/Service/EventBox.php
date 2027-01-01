@@ -33,7 +33,7 @@ class EventBox
         }
 
         return sprintf(
-            '<a href="%s" class="link link--external" target="_blank">%s</a>',
+            '<div class="ttEventBox-link"><a href="%s" class="link link--external">%s</a></div>',
             htmlspecialchars(TrackerApi::goUrl('/events/details/' . $event_id)),
             htmlspecialchars((string) \XF::phrase('tt_view_this_troop_on_the_tracker'))
         );

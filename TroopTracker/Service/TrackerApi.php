@@ -15,6 +15,14 @@ class TrackerApi
 
     private const TIMEOUT_SECONDS = 3;
 
+    /** How long to skip the tracker after it couldn't be reached. */
+    public const DOWN_SECONDS = 60;
+
+    private const DOWN_KEY = 'tracker-down';
+
+    /** @var bool set once the tracker fails in this request, so a page waits on it only once */
+    private static $down = false;
+
     public static function isConfigured(): bool
     {
         $options = \XF::options();
@@ -114,6 +122,10 @@ class TrackerApi
             return $cached;
         }
 
+        if ($this->isDown()) {
+            return null;
+        }
+
         [$data, $seconds] = $this->fetch($url);
         $this->remember($key, $data, $seconds);
 
@@ -136,9 +148,9 @@ class TrackerApi
                 'http_errors' => false,
             ]);
         } catch (\Throwable $e) {
-            \XF::logException($e, false, 'Troop Tracker: ');
+            $this->markDown($e);
 
-            return [null, 60];
+            return [null, 0];
         }
 
         $status = $response->getStatusCode();
@@ -150,9 +162,9 @@ class TrackerApi
         $data = json_decode((string) $response->getBody(), true);
 
         if ($status !== 200 || !is_array($data)) {
-            \XF::logError("Troop Tracker: the forum API answered HTTP $status for $url");
+            $this->markDown(new \RuntimeException("the forum API answered HTTP $status for $url"));
 
-            return [null, 60];
+            return [null, 0];
         }
 
         return [$data, self::CACHE_SECONDS];
@@ -175,8 +187,32 @@ class TrackerApi
         return $row['data'] === '' ? null : json_decode($row['data'], true);
     }
 
+    private function isDown(): bool
+    {
+        return self::$down || $this->cached(self::DOWN_KEY) !== false;
+    }
+
+    /**
+     * Skips the tracker for a minute, for this page and every other, and logs the outage once
+     * rather than on every call.
+     */
+    private function markDown(\Throwable $e): void
+    {
+        $was_down = $this->cached(self::DOWN_KEY) !== false;
+        self::$down = true;
+        $this->remember(self::DOWN_KEY, null, self::DOWN_SECONDS);
+
+        if (!$was_down) {
+            \XF::logException($e, false, 'Troop Tracker could not be read; trying again in a minute: ');
+        }
+    }
+
     private function remember(string $key, ?array $data, int $seconds): void
     {
+        if ($seconds <= 0) {
+            return;
+        }
+
         \XF::db()->query(
             'INSERT INTO xf_tt_tracker_cache (cache_key, data, expires_at) VALUES (?, ?, ?)
              ON DUPLICATE KEY UPDATE data = VALUES(data), expires_at = VALUES(expires_at)',

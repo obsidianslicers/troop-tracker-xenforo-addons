@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation>
-  <navigation navigation_id="ttTracker" parent_navigation_id="" display_order="150" navigation_type_id="basic" enabled="1"><![CDATA[{"link":"{$xf.options.ttTrackerUrl}\/go","display_condition":"$xf.visitor.user_id && $xf.options.ttShowTrackerTab && $xf.options.ttTrackerUrl","extra_attributes":[]}]]></navigation>
+  <navigation_entry navigation_id="ttTracker" parent_navigation_id="" display_order="1000" navigation_type_id="basic" enabled="1"><![CDATA[{"link":"{$xf.options.ttTrackerUrl}\/go","display_condition":"$xf.visitor.user_id && $xf.options.ttShowTrackerTab && $xf.options.ttTrackerUrl","extra_attributes":[]}]]></navigation_entry>
 </navigation>
