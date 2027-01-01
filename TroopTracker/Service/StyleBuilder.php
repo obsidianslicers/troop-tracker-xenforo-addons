@@ -96,8 +96,9 @@ class StyleBuilder
 // Written by Troop Tracker's style builder; building again replaces it.
 .p-staffBar { background: {$navbar}; color: {$text}; }
 .p-staffBar-link, .p-staffBar .p-navgroup-link { color: {$text}; }
-.p-navEl-link, .p-navgroup-link, .p-nav-opposite .p-navgroup-link { color: fade({$text}, 85%); }
-.p-navEl-link:hover, .p-navEl.is-selected .p-navEl-link { color: {$text}; }
+.p-nav .p-nav-list .p-navEl .p-navEl-link, .p-nav .p-navgroup-link { color: fade({$text}, 85%); }
+.p-nav .p-nav-list .p-navEl .p-navEl-link:hover, .p-nav .p-nav-list .p-navEl.is-selected .p-navEl-link { color: {$text}; }
+.node:not(.node--unread) .node-icon i { color: fade({$text}, 40%); }
 .button:not(.button--primary):not(.button--cta), a.button:not(.button--primary):not(.button--cta) { color: {$text}; }
 .bbWrapper a, .bbWrapper a.link { color: {$link}; }
 LESS;
@@ -117,6 +118,40 @@ LESS;
 
         $template->template = $less;
         $template->save();
+    }
+
+    /**
+     * The colour, or the fallback when it is too dark or light to read on the background
+     * (a contrast ratio under 3, WCAG's minimum for large text and UI parts). The Sith theme's
+     * success colour is a dark red, which vanished on its dark red page.
+     */
+    public static function readable(string $color, string $background, string $fallback): string
+    {
+        $luminance = function (string $hex): ?float {
+            if (!preg_match('/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i', trim($hex), $m)) {
+                return null;
+            }
+
+            $h = strlen($m[1]) === 3 ? preg_replace('/(.)/', '$1$1', $m[1]) : $m[1];
+            $channels = array_map(function (string $pair): float {
+                $v = hexdec($pair) / 255;
+
+                return $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+            }, str_split($h, 2));
+
+            return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+        };
+
+        $a = $luminance($color);
+        $b = $luminance($background);
+
+        if ($a === null || $b === null) {
+            return $color;
+        }
+
+        $ratio = (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+
+        return $ratio >= 3 ? $color : $fallback;
     }
 
     private function rebuildPropertyMap(): void
@@ -202,7 +237,7 @@ LESS;
             'borderColorLight' => "fade($border, 60%)",
             'borderColorHeavy' => $border,
             'borderColorAttention' => $primary,
-            'successColor' => $get('success', '#2ecc71'),
+            'successColor' => self::readable($get('success', '#2ecc71'), $content, '#2ecc71'),
             'errorColor' => $get('danger', '#e74c3c'),
             'warningColor' => $get('warning', '#f1c40f'),
         ];
