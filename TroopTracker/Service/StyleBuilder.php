@@ -42,6 +42,7 @@ class StyleBuilder
 
             $repo = \XF::repository('XF:StyleProperty');
             $repo->updatePropertyValues($style, $this->withVariations($style, $this->properties($theme['colors'])));
+            $this->writeExtraLess($style, $theme['colors']);
         }
 
         \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::CACHE_KEY, $built);
@@ -75,6 +76,47 @@ class StyleBuilder
         }
 
         return $style;
+    }
+
+    /**
+     * Text XenForo colours from its own darker shades (inactive tabs, the staff bar, plain
+     * buttons, links inside posts) would nearly vanish on a dark tracker theme, so the style's
+     * extra.less sets them from the theme. The styles are the builder's own, so it overwrites
+     * extra.less each time.
+     *
+     * @param array<string, string> $c
+     */
+    private function writeExtraLess(\XF\Entity\Style $style, array $c): void
+    {
+        $text = $c['body_color'] ?? '#ffffff';
+        $link = $c['primary'] ?? $text;
+        $navbar = $c['navbar_bg'] ?? ($c['body_bg'] ?? '#101010');
+
+        $less = <<<LESS
+// Written by Troop Tracker's style builder; building again replaces it.
+.p-staffBar { background: {$navbar}; color: {$text}; }
+.p-staffBar-link, .p-staffBar .p-navgroup-link { color: {$text}; }
+.p-navEl-link, .p-navgroup-link, .p-nav-opposite .p-navgroup-link { color: fade({$text}, 85%); }
+.p-navEl-link:hover, .p-navEl.is-selected .p-navEl-link { color: {$text}; }
+.button:not(.button--primary):not(.button--cta), a.button:not(.button--primary):not(.button--cta) { color: {$text}; }
+.bbWrapper a, .bbWrapper a.link { color: {$link}; }
+LESS;
+
+        $template = \XF::finder('XF:Template')
+            ->where(['style_id' => $style->style_id, 'type' => 'public', 'title' => 'extra.less'])
+            ->fetchOne();
+
+        if (!$template) {
+            /** @var \XF\Entity\Template $template */
+            $template = \XF::em()->create('XF:Template');
+            $template->style_id = $style->style_id;
+            $template->type = 'public';
+            $template->title = 'extra.less';
+            $template->addon_id = '';
+        }
+
+        $template->template = $less;
+        $template->save();
     }
 
     private function rebuildPropertyMap(): void
