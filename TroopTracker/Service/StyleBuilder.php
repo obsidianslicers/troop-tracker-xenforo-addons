@@ -165,8 +165,8 @@ class StyleBuilder
         $buttonHover = self::contrast('#ffffff', $lighter) >= 4.5
             ? $lighter
             : self::legible($primary, ['#ffffff'], '#000000');
-        // Only styles whose primary buttons carry white text get a hover of their own.
-        $buttonRule = (self::contrast('#ffffff', $primary) ?? 0) >= 4.5
+        // Styles whose primary colour can carry white text get a hover that keeps it readable.
+        $buttonRule = (self::contrast('#ffffff', $primary) ?? 0) >= 3
             ? ".button.button--primary:not(.is-disabled):hover, a.button.button--primary:hover"
                 . " { background: {$buttonHover}; color: #ffffff; }"
             : '';
@@ -184,8 +184,10 @@ class StyleBuilder
 .node:not(.node--unread) .node-icon i { color: fade({$text}, 40%); }
 .button:not(.button--primary):not(.button--cta), a.button:not(.button--primary):not(.button--cta) { color: {$text}; }
 .bbWrapper a, .bbWrapper a.link { color: {$link}; }
-.block-tabHeader .tabs-tab:not(.is-readonly):hover { color: {$text}; background: fade({$text}, 10%); }
-.block-filterBar .filterBar-filterToggle:hover { color: {$text}; background: fade({$text}, 10%); }
+.block-tabHeader .tabs-tab, .tabs--standalone .tabs-tab { color: fade({$text}, 80%); }
+.block-tabHeader .tabs-tab.is-active, .tabs--standalone .tabs-tab.is-active { color: {$link}; border-color: {$link}; }
+.block-tabHeader .tabs-tab:not(.is-readonly):hover, .tabs--standalone .tabs-tab:not(.is-readonly):hover { color: {$text}; background: fade({$text}, 10%); }
+.block-filterBar .filterBar-filterToggle:hover, .block-filterBar .filterBar-menuTrigger:hover { color: {$text}; background: fade({$text}, 10%); }
 {$buttonRule}
 LESS;
 
