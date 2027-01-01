@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<admin_navigation/>
+<admin_navigation>
+  <navigation navigation_id="ttTrackerStyles" parent_navigation_id="appearance" display_order="1000" link="troop-tracker-styles" icon="" admin_permission_id="style" debug_only="0" development_only="0" hide_no_children="0"/>
+</admin_navigation>

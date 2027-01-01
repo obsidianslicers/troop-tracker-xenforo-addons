@@ -69,6 +69,11 @@ class TrackerApi
         return $this->get('threads/' . $thread_id, $query)['event'] ?? null;
     }
 
+    public function themes(): array
+    {
+        return $this->get('themes', [])['themes'] ?? [];
+    }
+
     public function upcomingEvents(int $limit): array
     {
         return $this->get('events', ['limit' => max(1, min(10, $limit))])['events'] ?? [];

@@ -1,0 +1,124 @@
+<?php
+
+namespace ObsidianSlicers\TroopTracker\Service;
+
+/**
+ * Builds one XenForo style per Troop Tracker theme from the tracker's theme colours, as children
+ * of the default style, and rebuilds them in place when run again. The styles it made are
+ * remembered in the add-on's simple cache, so renaming one on the forum doesn't make a second.
+ */
+class StyleBuilder
+{
+    private const CACHE_KEY = 'trackerStyles';
+
+    /**
+     * @return array<string, int> theme key => style id
+     */
+    public static function builtStyles(): array
+    {
+        $cache = \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker');
+
+        return (array) $cache->getValue(self::CACHE_KEY);
+    }
+
+    /**
+     * @param array<int, array> $themes the tracker's /forum-api/themes answer
+     * @return array<string, int> theme key => style id
+     */
+    public function build(array $themes): array
+    {
+        $built = self::builtStyles();
+        $parent_id = (int) \XF::options()->defaultStyleId ?: 1;
+
+        foreach ($themes as $theme) {
+            $key = (string) ($theme['key'] ?? '');
+
+            if ($key === '' || empty($theme['colors'])) {
+                continue;
+            }
+
+            $style = $this->styleFor($built[$key] ?? null, $parent_id, (string) $theme['name']);
+            $built[$key] = $style->style_id;
+
+            \XF::repository('XF:StyleProperty')->updatePropertyValues($style, $this->properties($theme['colors']));
+        }
+
+        \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::CACHE_KEY, $built);
+
+        return $built;
+    }
+
+    private function styleFor(?int $style_id, int $parent_id, string $name): \XF\Entity\Style
+    {
+        /** @var \XF\Entity\Style|null $style */
+        $style = $style_id ? \XF::em()->find('XF:Style', $style_id) : null;
+
+        if (!$style) {
+            /** @var \XF\Entity\Style $style */
+            $style = \XF::em()->create('XF:Style');
+            $style->parent_id = $parent_id;
+            $style->title = \XF::phrase('tt_troop_tracker_x_style', ['name' => $name])->render('raw');
+            $style->description = \XF::phrase('tt_style_built_from_tracker_theme')->render('raw');
+            $style->user_selectable = true;
+            $style->save();
+        }
+
+        return $style;
+    }
+
+    /**
+     * XenForo style properties from the tracker's colours. Properties a XenForo version lacks
+     * are skipped by XenForo itself.
+     *
+     * @param array<string, string> $c
+     * @return array<string, string>
+     */
+    private function properties(array $c): array
+    {
+        $get = fn (string $key, string $fallback): string => $c[$key] ?? $fallback;
+
+        $primary = $get('primary', '#2577b1');
+        $body = $get('body_bg', '#101010');
+        $text = $get('body_color', '#ffffff');
+        $border = $get('border', '#444444');
+        $navbar = $get('navbar_bg', $body);
+        $content = $get('content_bg', $body);
+        $card = $get('card_bg', $content);
+        $cardCap = $get('card_cap_bg', $card);
+
+        return [
+            'styleType' => 'dark',
+            'paletteColor1' => $cardCap,
+            'paletteColor2' => $card,
+            'paletteColor3' => $primary,
+            'paletteColor4' => $cardCap,
+            'paletteColor5' => $navbar,
+            'paletteAccent1' => $primary,
+            'paletteAccent2' => $primary,
+            'paletteAccent3' => $get('primary_hover', $primary),
+            'paletteNeutral1' => $body,
+            'paletteNeutral2' => $border,
+            'paletteNeutral3' => $text,
+            'pageBg' => $body,
+            'contentBg' => $content,
+            'contentAltBg' => $card,
+            'contentHighlightBg' => $get('input_bg', $cardCap),
+            'contentAccentBg' => $cardCap,
+            'textColor' => $text,
+            'textColorDimmed' => "fade($text, 80%)",
+            'textColorMuted' => "fade($text, 60%)",
+            'textColorEmphasized' => $get('heading_color', $text),
+            'textColorAttention' => $get('warning', '#f1c40f'),
+            'linkColor' => $primary,
+            'linkHoverColor' => $get('primary_hover', $primary),
+            'borderColor' => $border,
+            'borderColorFaint' => "fade($border, 40%)",
+            'borderColorLight' => "fade($border, 60%)",
+            'borderColorHeavy' => $border,
+            'borderColorAttention' => $primary,
+            'successColor' => $get('success', '#2ecc71'),
+            'errorColor' => $get('danger', '#e74c3c'),
+            'warningColor' => $get('warning', '#f1c40f'),
+        ];
+    }
+}

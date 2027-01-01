@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <phrases>
+  <phrase title="admin_navigation.ttTrackerStyles" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker styles]]></phrase>
   <phrase title="cron_entry.ttPruneTrackerCache" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: clear old tracker answers]]></phrase>
   <phrase title="custom_bb_code_desc.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[Shows a live box for a Troop Tracker event: its status, each shift with spots left, and a Sign up button.]]></phrase>
   <phrase title="custom_bb_code_example.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[[TROOPTRACKER=123][/TROOPTRACKER]]]></phrase>
@@ -18,22 +19,30 @@
   <phrase title="option_group_description.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Connects the forum to your Troop Tracker.]]></phrase>
   <phrase title="ttTrackerUrl_invalid" version_id="1030070" version_string="1.3.0"><![CDATA[Enter the tracker's full address, starting with https://.]]></phrase>
   <phrase title="tt_all_troops" version_id="1030070" version_string="1.3.0"><![CDATA[All troops]]></phrase>
+  <phrase title="tt_build_forum_styles" version_id="1030070" version_string="1.3.0"><![CDATA[Build forum styles]]></phrase>
+  <phrase title="tt_forum_styles_built" version_id="1030070" version_string="1.3.0"><![CDATA[The forum styles now match the tracker's themes.]]></phrase>
   <phrase title="tt_full" version_id="1030070" version_string="1.3.0"><![CDATA[Full]]></phrase>
   <phrase title="tt_guest_of_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guest of {name}]]></phrase>
   <phrase title="tt_guests_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guests: {count}]]></phrase>
   <phrase title="tt_no_one_signed_up_yet" version_id="1030070" version_string="1.3.0"><![CDATA[No one has signed up yet.]]></phrase>
   <phrase title="tt_no_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[No troops are open right now.]]></phrase>
+  <phrase title="tt_not_built_yet" version_id="1030070" version_string="1.3.0"><![CDATA[Not built yet]]></phrase>
   <phrase title="tt_number_of_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Number of troops]]></phrase>
   <phrase title="tt_open" version_id="1030070" version_string="1.3.0"><![CDATA[Open]]></phrase>
   <phrase title="tt_sign_up" version_id="1030070" version_string="1.3.0"><![CDATA[Sign up]]></phrase>
   <phrase title="tt_signed_up_x" version_id="1030070" version_string="1.3.0"><![CDATA[Signed up: {count}]]></phrase>
   <phrase title="tt_spots_left_x" version_id="1030070" version_string="1.3.0"><![CDATA[Spots left: {count}]]></phrase>
   <phrase title="tt_stand_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Stand-by: {count}]]></phrase>
+  <phrase title="tt_style_built_from_tracker_theme" version_id="1030070" version_string="1.3.0"><![CDATA[Built from a Troop Tracker theme. Use Appearance > Troop Tracker styles to bring it up to date.]]></phrase>
+  <phrase title="tt_tracker_styles_explain" version_id="1030070" version_string="1.3.0"><![CDATA[Builds one forum style for each Troop Tracker theme, with the same colours, so the forum and the tracker look alike. Members pick one under Preferences > Style. Run it again after the tracker's themes change; it updates the same styles.]]></phrase>
+  <phrase title="tt_tracker_styles_need_key" version_id="1030070" version_string="1.3.0"><![CDATA[Set the Tracker URL and Tracker read key under Options > Troop Tracker first.]]></phrase>
+  <phrase title="tt_tracker_themes_unavailable" version_id="1030070" version_string="1.3.0"><![CDATA[The tracker didn't send its themes. Check the Tracker URL and read key, and that the tracker's XenForo plugin is 1.2.0 or newer.]]></phrase>
+  <phrase title="tt_troop_tracker_x_style" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: {name}]]></phrase>
   <phrase title="tt_troops_x" version_id="1030070" version_string="1.3.0"><![CDATA[Troops: {count}]]></phrase>
   <phrase title="tt_view_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View on the tracker]]></phrase>
   <phrase title="tt_view_this_troop_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View this troop on the tracker]]></phrase>
-  <phrase title="tt_you_x" version_id="1030070" version_string="1.3.0"><![CDATA[You: {status}]]></phrase>
   <phrase title="tt_you_are_going" version_id="1030070" version_string="1.3.0"><![CDATA[You're going]]></phrase>
+  <phrase title="tt_you_x" version_id="1030070" version_string="1.3.0"><![CDATA[You: {status}]]></phrase>
   <phrase title="widget_def.tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: event box]]></phrase>
   <phrase title="widget_def.tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: upcoming troops]]></phrase>
   <phrase title="widget_def_desc.tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[The live event box for a troop's thread. Put it in the thread view sidebar.]]></phrase>
