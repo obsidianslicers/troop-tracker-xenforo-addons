@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - auto-deploy-forum-addon
   workflow_dispatch:
 
 concurrency:
