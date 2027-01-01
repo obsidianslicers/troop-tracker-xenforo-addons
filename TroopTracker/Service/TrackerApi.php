@@ -119,13 +119,12 @@ class TrackerApi
             return false;
         }
 
-        $url = rtrim((string) \XF::options()->ttTrackerUrl, '/')
-            . '/plugins/xenforo/forum-api/troopers/' . $trackerId . '/theme';
+        $url = rtrim((string) \XF::options()->ttTrackerUrl, '/') . '/webhooks/xenforo/trooper-theme';
 
         try {
             $response = \XF::app()->http()->client()->post($url, [
                 'headers' => ['X-Tracker-Key' => (string) \XF::options()->ttTrackerKey, 'Accept' => 'application/json'],
-                'form_params' => ['theme' => $theme],
+                'form_params' => ['trackerid' => $trackerId, 'theme' => $theme],
                 'timeout' => self::TIMEOUT_SECONDS,
                 'connect_timeout' => self::TIMEOUT_SECONDS,
                 'http_errors' => false,
