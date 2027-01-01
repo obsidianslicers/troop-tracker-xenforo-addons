@@ -182,10 +182,18 @@ LESS;
             $template->style_id = $style->style_id;
             $template->type = 'public';
             $template->title = 'extra.less';
-            $template->addon_id = '';
         }
 
+        // marked with the master template's version, so XenForo doesn't list it as outdated
+        $master = \XF::finder('XF:Template')
+            ->where(['style_id' => 0, 'type' => 'public', 'title' => 'extra.less'])
+            ->fetchOne();
+
         $template->template = $less;
+        $template->addon_id = $master ? $master->addon_id : 'XF';
+        $template->version_id = $master ? $master->version_id : 0;
+        $template->version_string = $master ? $master->version_string : '';
+        $template->last_edit_date = \XF::$time;
         $template->save();
     }
 
