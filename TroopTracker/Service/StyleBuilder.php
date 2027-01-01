@@ -11,6 +11,8 @@ class StyleBuilder
 {
     private const CACHE_KEY = 'trackerStyles';
 
+    private const FOLLOW_KEY = 'followTrackerDefault';
+
     /**
      * @return array<string, int> theme key => style id
      */
@@ -53,11 +55,32 @@ class StyleBuilder
 
         \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::CACHE_KEY, $built);
 
+        \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::FOLLOW_KEY, $setDefault);
+
         if ($setDefault) {
             $this->makeDefault($themes, $built);
         }
 
         return $built;
+    }
+
+    /**
+     * Hourly: when the last build made the tracker's default theme the forum's default, follow
+     * the tracker if its default theme has changed since.
+     */
+    public static function followTrackerDefault(): void
+    {
+        $cache = \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker');
+
+        if (!$cache->getValue(self::FOLLOW_KEY) || !TrackerApi::isConfigured()) {
+            return;
+        }
+
+        $themes = (new TrackerApi())->themes();
+
+        if ($themes) {
+            (new self())->makeDefault($themes, self::builtStyles());
+        }
     }
 
     /**
@@ -72,7 +95,9 @@ class StyleBuilder
             $styleId = $built[(string) ($theme['key'] ?? '')] ?? null;
 
             if (!empty($theme['is_default']) && $styleId) {
-                \XF::repository('XF:Option')->updateOption('defaultStyleId', $styleId);
+                if ((int) \XF::options()->defaultStyleId !== (int) $styleId) {
+                    \XF::repository('XF:Option')->updateOption('defaultStyleId', $styleId);
+                }
 
                 return;
             }

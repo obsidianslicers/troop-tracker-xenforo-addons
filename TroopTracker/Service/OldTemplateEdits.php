@@ -38,13 +38,31 @@ class OldTemplateEdits
         foreach ($this->find() as $template) {
             $cleaned = preg_replace(self::BLOCK, '', $template->template);
 
-            if (is_string($cleaned) && $cleaned !== $template->template) {
+            if (!is_string($cleaned) || $cleaned === $template->template) {
+                continue;
+            }
+
+            // Nothing else customised: revert to the parent's copy, so XenForo upgrades don't
+            // flag a stale copy of the stock template
+            if (trim($cleaned) === trim((string) $this->parentTemplate($template))) {
+                $template->delete();
+            } else {
                 $template->template = $cleaned;
                 $template->save();
-                $changed++;
             }
+
+            $changed++;
         }
 
         return $changed;
+    }
+
+    private function parentTemplate(\XF\Entity\Template $template): ?string
+    {
+        $parent = \XF::finder('XF:Template')
+            ->where(['style_id' => 0, 'type' => $template->type, 'title' => $template->title])
+            ->fetchOne();
+
+        return $parent ? $parent->template : null;
     }
 }

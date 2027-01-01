@@ -423,6 +423,14 @@
 	}
 }
 
+@media (max-width: @xf-messageSingleColumnWidth)
+{
+	.ttTrooperCard
+	{
+		text-align: left;
+	}
+}
+
 @media (max-width: @xf-responsiveNarrow)
 {
 	.ttTrooperId--profile .ttTrooperId-record
