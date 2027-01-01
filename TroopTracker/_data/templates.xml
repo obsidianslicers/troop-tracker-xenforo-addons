@@ -54,8 +54,9 @@
 			<xf:foreach loop="$event.shifts" value="$shift">
 				<li class="ttEventBox-shift">
 					<div class="ttEventBox-shiftHead">
-						<span class="ttEventBox-time"><xf:fa icon="fa-clock" /> {$shift.time}<xf:if is="$shift.mine"> <span class="ttEventBox-pill ttEventBox-pill--mine"><xf:fa icon="fa-user-check" /> {{ phrase('tt_you_x', {'status': $shift.mine}) }}</span></xf:if></span>
+						<span class="ttEventBox-time"><xf:fa icon="fa-clock" /> {$shift.time}</span>
 						<span class="ttEventBox-spots">
+							<xf:if is="$shift.mine"><span class="ttEventBox-pill ttEventBox-pill--mine"><xf:fa icon="fa-user-check" /> {{ phrase('tt_you_x', {'status': $shift.mine}) }}</span></xf:if>
 							<xf:if is="$shift.spots_left === null">
 								<span class="ttEventBox-pill">{{ phrase('tt_open') }}</span>
 							<xf:elseif is="$shift.spots_left > 0" />
@@ -211,9 +212,10 @@
 	display: inline-block;
 	padding: 1px 8px;
 	border-radius: @xf-borderRadiusLarge;
-	background: @xf-contentHighlightBg;
-	color: @xf-textColorMuted;
+	background: fade(@xf-textColor, 8%);
+	color: @xf-textColor;
 	font-size: @xf-fontSizeSmaller;
+	line-height: 1.6;
 	white-space: nowrap;
 
 	&.ttEventBox-pill--open
@@ -290,12 +292,45 @@
 	color: @xf-successColor;
 }
 
-.block-body .ttEventBox
+.block-body > .ttEventBox
 {
 	margin: 0;
 	border: 0;
 	border-radius: 0;
 	max-width: none;
+
+	.ttEventBox-header,
+	.ttEventBox-shift,
+	.ttEventBox-footer
+	{
+		padding-left: @xf-blockPaddingH;
+		padding-right: @xf-blockPaddingH;
+	}
+
+	.ttEventBox-name
+	{
+		font-size: @xf-fontSizeLarge;
+	}
+
+	.ttEventBox-time
+	{
+		font-size: @xf-fontSizeSmall;
+	}
+
+	.ttEventBox-shiftHead
+	{
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+@media (max-width: @xf-responsiveNarrow)
+{
+	.ttEventBox-shiftHead
+	{
+		flex-direction: column;
+		align-items: flex-start;
+	}
 }
 
 .ttTrooperCard
