@@ -49,7 +49,7 @@
 				</xf:datalist>
 			</div>
 			<xf:checkboxrow>
-				<xf:option name="set_default" value="1" checked="checked"
+				<xf:option name="set_default" value="1" checked="{$followDefault}"
 					label="{{ phrase('tt_make_default_style') }}"
 					hint="{{ phrase('tt_make_default_style_hint') }}" />
 			</xf:checkboxrow>

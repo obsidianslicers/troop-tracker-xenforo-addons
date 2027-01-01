@@ -29,6 +29,7 @@ class TrackerStyles extends AbstractController
             'built' => $built,
             'styles' => $styles,
             'oldEdits' => (new OldTemplateEdits())->find(),
+            'followDefault' => StyleBuilder::followsTrackerDefault(),
         ]);
     }
 

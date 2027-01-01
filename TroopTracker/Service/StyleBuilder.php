@@ -65,6 +65,17 @@ class StyleBuilder
     }
 
     /**
+     * Whether the last build made the forum's default style follow the tracker. Ticked before
+     * the first build.
+     */
+    public static function followsTrackerDefault(): bool
+    {
+        $value = \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->getValue(self::FOLLOW_KEY);
+
+        return $value === null ? true : (bool) $value;
+    }
+
+    /**
      * Hourly: when the last build made the tracker's default theme the forum's default, follow
      * the tracker if its default theme has changed since.
      */
