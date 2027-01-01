@@ -51,7 +51,8 @@ ObsidianSlicers/TroopTracker/
 ├── Service/
 │   ├── EventBox.php                    Renders the event box
 │   └── TrackerApi.php                  Reads the tracker's forum API, with a 5-minute cache
-├── Template/TrooperCard.php            Trooper card under each poster
+├── Template/TrooperCard.php            TKID, name and troops on posts, profiles and tooltips
+├── Service/OldTemplateEdits.php        Finds and removes the old hand-made TKID template edits
 ├── Widget/
 │   ├── EventBox.php                    Event box in the thread sidebar
 │   └── UpcomingTroops.php              Next open troops
@@ -103,7 +104,8 @@ Then any of these can be turned on:
 - **Event box in a post:** `[TROOPTRACKER=123][/TROOPTRACKER]` shows event 123's status, each shift with spots left, and a **Sign up** button. A member already going sees "You're going". If the tracker can't be reached, it shows a link instead.
 - **Event box widget:** add the **Troop Tracker: event box** widget to the *Thread view: Sidebar* position under **Appearance > Widgets**. It shows the box on any thread a tracker event is linked to, and nothing on other threads.
 - **Upcoming troops widget:** add **Troop Tracker: upcoming troops** anywhere (the forum list sidebar works well) and pick how many troops to show.
-- **Trooper cards:** turn on **Show trooper cards on posts** to show each poster's troop count under their name in threads, linked to their service record. Minors and troopers who aren't active never get a card.
+- **TKIDs:** turn on **Show TKIDs on posts, profiles and tooltips**. Each member's TKID and name, linked to their service record, then show under their name on posts, on their profile and in their member tooltip. It uses the `trackerid`, `tkid` and `fullname` custom fields that the tracker's user sync fills in, and needs only the Tracker URL. This replaces the template edits the old setup steps had you make by hand. If your styles still have them, **Appearance > Troop Tracker styles** lists them and can remove just those blocks.
+- **Trooper cards:** turn on **Show trooper cards on posts** to add each member's troop count to their card on posts and their profile. This needs the read key. Minors, troopers who aren't active, and troopers who turned their card off on the tracker never get a count.
 
 Every link opens the tracker through `/go`, so members arrive signed in. Answers from the tracker are kept for 5 minutes in the `xf_tt_tracker_cache` table (30 minutes for a thread with no event), so a busy thread costs the tracker one request, and a slow tracker holds a page up for at most 3 seconds. An hourly cron entry clears old answers.
 

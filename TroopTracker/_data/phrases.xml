@@ -9,10 +9,12 @@
   <phrase title="nav.ttTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker]]></phrase>
   <phrase title="option.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Show Tracker tab]]></phrase>
   <phrase title="option.ttShowTrooperCards" version_id="1030070" version_string="1.3.0"><![CDATA[Show trooper cards on posts]]></phrase>
+  <phrase title="option.ttShowTrooperIds" version_id="1030070" version_string="1.3.0"><![CDATA[Show TKIDs on posts, profiles and tooltips]]></phrase>
   <phrase title="option.ttTrackerKey" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker read key]]></phrase>
   <phrase title="option.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker URL]]></phrase>
   <phrase title="option_explain.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Adds a Tracker tab to the forum's navigation for signed-in members. It signs them in to Troop Tracker with their forum account. Needs the Tracker URL and Troop Tracker's XenForo plugin 1.2.0 or newer. Rename the tab under Setup > Public navigation.]]></phrase>
-  <phrase title="option_explain.ttShowTrooperCards" version_id="1030070" version_string="1.3.0"><![CDATA[Shows each poster's troop count under their name in threads, linking to their service record. Needs the Tracker read key.]]></phrase>
+  <phrase title="option_explain.ttShowTrooperCards" version_id="1030070" version_string="1.3.0"><![CDATA[Adds each member's troop count to their card on posts and their profile. Needs the Tracker read key.]]></phrase>
+  <phrase title="option_explain.ttShowTrooperIds" version_id="1030070" version_string="1.3.0"><![CDATA[Shows each member's TKID and name, linked to their service record, under their name on posts, on their profile and in their member tooltip. It uses the trackerid, tkid and fullname custom fields that Troop Tracker's user sync fills in, and needs only the Tracker URL. No template edits are needed. If you made the old TKID template edits by hand, remove them under Appearance > Troop Tracker styles, or the TKID shows twice.]]></phrase>
   <phrase title="option_explain.ttTrackerKey" version_id="1030070" version_string="1.3.0"><![CDATA[The Forum read key from the XenForo plugin's settings on Troop Tracker (plugin 1.2.0 or newer). It lets the forum show live event boxes, trooper cards and upcoming troops. It can only read.]]></phrase>
   <phrase title="option_explain.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Your Troop Tracker's address, for example https://tracker.example.com.]]></phrase>
   <phrase title="option_group.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker]]></phrase>
@@ -29,12 +31,17 @@
   <phrase title="tt_no_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[No troops are open right now.]]></phrase>
   <phrase title="tt_not_built_yet" version_id="1030070" version_string="1.3.0"><![CDATA[Not built yet]]></phrase>
   <phrase title="tt_number_of_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Number of troops]]></phrase>
+  <phrase title="tt_old_template_edits" version_id="1030070" version_string="1.3.0"><![CDATA[These styles still have the TKID template edits from the old setup steps. The add-on shows the TKID itself now, so with "Show TKIDs on posts, profiles and tooltips" on, members would see it twice. Removing them cuts out only those blocks and keeps any other changes to the templates.]]></phrase>
+  <phrase title="tt_old_template_edits_removed" version_id="1030070" version_string="1.3.0"><![CDATA[Removed the old TKID edits from {count} templates.]]></phrase>
   <phrase title="tt_open" version_id="1030070" version_string="1.3.0"><![CDATA[Open]]></phrase>
+  <phrase title="tt_remove_old_template_edits" version_id="1030070" version_string="1.3.0"><![CDATA[Remove the old TKID edits]]></phrase>
+  <phrase title="tt_service_record" version_id="1030070" version_string="1.3.0"><![CDATA[Service record]]></phrase>
   <phrase title="tt_sign_up" version_id="1030070" version_string="1.3.0"><![CDATA[Sign up]]></phrase>
   <phrase title="tt_signed_up_x" version_id="1030070" version_string="1.3.0"><![CDATA[Signed up: {count}]]></phrase>
   <phrase title="tt_spots_left_x" version_id="1030070" version_string="1.3.0"><![CDATA[Spots left: {count}]]></phrase>
   <phrase title="tt_stand_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Stand-by: {count}]]></phrase>
   <phrase title="tt_style_built_from_tracker_theme" version_id="1030070" version_string="1.3.0"><![CDATA[Built from a Troop Tracker theme. Use Appearance > Troop Tracker styles to bring it up to date.]]></phrase>
+  <phrase title="tt_tkid" version_id="1030070" version_string="1.3.0"><![CDATA[TKID]]></phrase>
   <phrase title="tt_tracker_styles_explain" version_id="1030070" version_string="1.3.0"><![CDATA[Builds one forum style for each Troop Tracker theme, with the same colours, so the forum and the tracker look alike. Members pick one under Preferences > Style. Run it again after the tracker's themes change; it updates the same styles.]]></phrase>
   <phrase title="tt_tracker_styles_need_key" version_id="1030070" version_string="1.3.0"><![CDATA[Set the Tracker URL and Tracker read key under Options > Troop Tracker first.]]></phrase>
   <phrase title="tt_tracker_themes_unavailable" version_id="1030070" version_string="1.3.0"><![CDATA[The tracker didn't send its themes. Check the Tracker URL and read key, and that the tracker's XenForo plugin is 1.2.0 or newer.]]></phrase>

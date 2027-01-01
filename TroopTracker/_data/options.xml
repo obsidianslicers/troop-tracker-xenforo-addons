@@ -12,6 +12,10 @@
     <default_value></default_value>
     <relation group_id="troopTracker" display_order="30"/>
   </option>
+  <option option_id="ttShowTrooperIds" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>0</default_value>
+    <relation group_id="troopTracker" display_order="35"/>
+  </option>
   <option option_id="ttShowTrooperCards" edit_format="onoff" data_type="boolean" advanced="0">
     <default_value>0</default_value>
     <relation group_id="troopTracker" display_order="40"/>

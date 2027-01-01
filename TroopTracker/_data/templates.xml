@@ -4,6 +4,22 @@
 
 <div class="blockMessage blockMessage--info">{{ phrase('tt_tracker_styles_explain') }}</div>
 
+<xf:if is="$oldEdits is not empty">
+	<xf:form action="{{ link('troop-tracker-styles/remove-old-edits') }}" class="block">
+		<div class="block-container">
+			<div class="block-body block-row">
+				<div class="blockMessage blockMessage--warning">{{ phrase('tt_old_template_edits') }}</div>
+				<ul class="listPlain">
+					<xf:foreach loop="$oldEdits" value="$template">
+						<li><a href="{{ link('templates/edit', $template) }}">{$template.Style.title} &middot; {$template.title}</a></li>
+					</xf:foreach>
+				</ul>
+			</div>
+			<xf:submitrow submit="{{ phrase('tt_remove_old_template_edits') }}" icon="delete" />
+		</div>
+	</xf:form>
+</xf:if>
+
 <xf:if is="!$configured">
 	<div class="blockMessage blockMessage--warning">{{ phrase('tt_tracker_styles_need_key') }}</div>
 <xf:else />
@@ -339,6 +355,75 @@
 {
 	margin-top: @xf-paddingSmall;
 	font-size: @xf-fontSizeSmaller;
+	text-align: center;
+
+	.ttTrooperCard-name
+	{
+		margin-top: 2px;
+		color: @xf-textColorDimmed;
+	}
+
+	.ttTrooperCard-troops
+	{
+		display: inline-block;
+		margin-top: 2px;
+		color: @xf-textColorMuted;
+	}
+}
+
+.ttTrooperId-tkid
+{
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 999px;
+	border: 1px solid fade(@xf-linkColor, 40%);
+	background: fade(@xf-linkColor, 12%);
+	color: @xf-linkColor;
+	font-weight: @xf-fontWeightHeavy;
+	letter-spacing: .04em;
+	white-space: nowrap;
+
+	&:hover
+	{
+		text-decoration: none;
+		background: fade(@xf-linkColor, 22%);
+	}
+}
+
+.ttTrooperId
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+
+	.ttTrooperId-name
+	{
+		font-weight: @xf-fontWeightHeavy;
+	}
+
+	.ttTrooperId-troops
+	{
+		color: @xf-textColorMuted;
+	}
+}
+
+.ttTrooperId--profile
+{
+	margin-top: @xf-paddingMedium;
+
+	.ttTrooperId-record
+	{
+		margin-left: auto;
+	}
+}
+
+@media (max-width: @xf-responsiveNarrow)
+{
+	.ttTrooperId--profile .ttTrooperId-record
+	{
+		margin-left: 0;
+	}
 }
 
 .ttUpcoming-next
@@ -349,9 +434,25 @@
 ]]></template>
   <template type="public" title="tt_trooper_card" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:css src="tt_tracker.less" />
 
-<div class="ttTrooperCard">
-	<a href="{$url}">{{ phrase('tt_troops_x', {'count': number($card.troops)}) }}</a>
-</div>]]></template>
+<xf:if is="$place == 'tooltip'">
+	<div class="memberTooltip-blurb ttTrooperId">
+		<xf:if is="$tkid"><a href="{$url}" class="ttTrooperId-tkid"><xf:fa icon="fa-helmet-battle" /> {$tkid}</a></xf:if>
+		<xf:if is="$name"><span class="ttTrooperId-name">{$name}</span></xf:if>
+	</div>
+<xf:elseif is="$place == 'profile'" />
+	<div class="memberHeader-blurb ttTrooperId ttTrooperId--profile">
+		<xf:if is="$tkid"><a href="{$url}" class="ttTrooperId-tkid"><xf:fa icon="fa-helmet-battle" /> {$tkid}</a></xf:if>
+		<xf:if is="$name"><span class="ttTrooperId-name">{$name}</span></xf:if>
+		<xf:if is="$troops !== null"><span class="ttTrooperId-troops"><xf:fa icon="fa-flag" /> {{ phrase('tt_troops_x', {'count': number($troops)}) }}</span></xf:if>
+		<a href="{$url}" class="button button--small ttTrooperId-record">{{ phrase('tt_service_record') }}</a>
+	</div>
+<xf:else />
+	<div class="ttTrooperCard">
+		<xf:if is="$tkid"><a href="{$url}" class="ttTrooperId-tkid"><xf:fa icon="fa-helmet-battle" /> {$tkid}</a></xf:if>
+		<xf:if is="$name"><div class="ttTrooperCard-name">{$name}</div></xf:if>
+		<xf:if is="$troops !== null"><a href="{$url}" class="ttTrooperCard-troops"><xf:fa icon="fa-flag" /> {{ phrase('tt_troops_x', {'count': number($troops)}) }}</a></xf:if>
+	</div>
+</xf:if>]]></template>
   <template type="public" title="tt_widget_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[<div class="block" {{ widget_data($widget) }}>
 	<div class="block-container">
 		<h3 class="block-minorHeader">{$title}</h3>

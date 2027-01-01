@@ -2,6 +2,7 @@
 
 namespace ObsidianSlicers\TroopTracker\Admin\Controller;
 
+use ObsidianSlicers\TroopTracker\Service\OldTemplateEdits;
 use ObsidianSlicers\TroopTracker\Service\StyleBuilder;
 use ObsidianSlicers\TroopTracker\Service\TrackerApi;
 use XF\Admin\Controller\AbstractController;
@@ -27,6 +28,7 @@ class TrackerStyles extends AbstractController
             'themes' => (new TrackerApi())->themes(),
             'built' => $built,
             'styles' => $styles,
+            'oldEdits' => (new OldTemplateEdits())->find(),
         ]);
     }
 
@@ -43,5 +45,17 @@ class TrackerStyles extends AbstractController
         (new StyleBuilder())->build($themes);
 
         return $this->redirect($this->buildLink('troop-tracker-styles'), \XF::phrase('tt_forum_styles_built'));
+    }
+
+    public function actionRemoveOldEdits()
+    {
+        $this->assertPostOnly();
+
+        $count = (new OldTemplateEdits())->remove();
+
+        return $this->redirect(
+            $this->buildLink('troop-tracker-styles'),
+            \XF::phrase('tt_old_template_edits_removed', ['count' => $count])
+        );
     }
 }
