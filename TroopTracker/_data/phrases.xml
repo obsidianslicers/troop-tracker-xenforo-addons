@@ -19,15 +19,20 @@
   <phrase title="ttTrackerUrl_invalid" version_id="1030070" version_string="1.3.0"><![CDATA[Enter the tracker's full address, starting with https://.]]></phrase>
   <phrase title="tt_all_troops" version_id="1030070" version_string="1.3.0"><![CDATA[All troops]]></phrase>
   <phrase title="tt_full" version_id="1030070" version_string="1.3.0"><![CDATA[Full]]></phrase>
+  <phrase title="tt_guest_of_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guest of {name}]]></phrase>
+  <phrase title="tt_guests_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guests: {count}]]></phrase>
+  <phrase title="tt_no_one_signed_up_yet" version_id="1030070" version_string="1.3.0"><![CDATA[No one has signed up yet.]]></phrase>
   <phrase title="tt_no_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[No troops are open right now.]]></phrase>
   <phrase title="tt_number_of_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Number of troops]]></phrase>
   <phrase title="tt_open" version_id="1030070" version_string="1.3.0"><![CDATA[Open]]></phrase>
   <phrase title="tt_sign_up" version_id="1030070" version_string="1.3.0"><![CDATA[Sign up]]></phrase>
+  <phrase title="tt_signed_up_x" version_id="1030070" version_string="1.3.0"><![CDATA[Signed up: {count}]]></phrase>
   <phrase title="tt_spots_left_x" version_id="1030070" version_string="1.3.0"><![CDATA[Spots left: {count}]]></phrase>
   <phrase title="tt_stand_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Stand-by: {count}]]></phrase>
   <phrase title="tt_troops_x" version_id="1030070" version_string="1.3.0"><![CDATA[Troops: {count}]]></phrase>
   <phrase title="tt_view_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View on the tracker]]></phrase>
   <phrase title="tt_view_this_troop_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View this troop on the tracker]]></phrase>
+  <phrase title="tt_you_x" version_id="1030070" version_string="1.3.0"><![CDATA[You: {status}]]></phrase>
   <phrase title="tt_you_are_going" version_id="1030070" version_string="1.3.0"><![CDATA[You're going]]></phrase>
   <phrase title="widget_def.tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: event box]]></phrase>
   <phrase title="widget_def.tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: upcoming troops]]></phrase>

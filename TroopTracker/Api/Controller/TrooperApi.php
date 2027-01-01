@@ -151,6 +151,8 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
         return $this->apiResult([
             'version' => $addOn ? $addOn->version_string : null,
             'version_id' => $addOn ? $addOn->version_id : null,
+            // the tracker leaves the roster out of event threads when the forum can show it live
+            'event_box' => \ObsidianSlicers\TroopTracker\Service\TrackerApi::isConfigured(),
         ]);
     }
 
