@@ -40,7 +40,8 @@ class StyleBuilder
             $style = $this->styleFor($built[$key] ?? null, $parent_id, (string) $theme['name']);
             $built[$key] = $style->style_id;
 
-            \XF::repository('XF:StyleProperty')->updatePropertyValues($style, $this->properties($theme['colors']));
+            $repo = \XF::repository('XF:StyleProperty');
+            $repo->updatePropertyValues($style, $this->withVariations($style, $this->properties($theme['colors'])));
         }
 
         \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::CACHE_KEY, $built);
@@ -60,10 +61,53 @@ class StyleBuilder
             $style->title = \XF::phrase('tt_troop_tracker_x_style', ['name' => $name])->render('raw');
             $style->description = \XF::phrase('tt_style_built_from_tracker_theme')->render('raw');
             $style->user_selectable = true;
+
+            // One look per tracker theme: no light/dark switch inside the style.
+            if ($style->isValidColumn('enable_variations')) {
+                $style->enable_variations = false;
+            }
+
             $style->save();
+
+            // A new style has no property map until it is rebuilt, and property values
+            // written before then are dropped.
+            $this->rebuildPropertyMap();
         }
 
         return $style;
+    }
+
+    private function rebuildPropertyMap(): void
+    {
+        /** @var \XF\Service\StyleProperty\RebuildService $rebuild */
+        $rebuild = \XF::service('XF:StyleProperty\Rebuild');
+        $rebuild->rebuildFullPropertyMap();
+        $rebuild->rebuildPropertyStyleCache();
+    }
+
+    /**
+     * XenForo 2.3 stores colour properties per style variation, as ['default' => value].
+     * A plain string there is saved as empty, so wrap it for properties that have variations.
+     *
+     * @param array<string, string> $values
+     * @return array<string, mixed>
+     */
+    private function withVariations(\XF\Entity\Style $style, array $values): array
+    {
+        $properties = \XF::finder('XF:StyleProperty')
+            ->where('property_name', array_keys($values))
+            ->where('style_id', 0)
+            ->fetch();
+
+        foreach ($properties as $property) {
+            $name = $property->property_name;
+
+            if ($property->isValidColumn('has_variations') && $property->has_variations && is_string($values[$name])) {
+                $values[$name] = ['default' => $values[$name]];
+            }
+        }
+
+        return $values;
     }
 
     /**

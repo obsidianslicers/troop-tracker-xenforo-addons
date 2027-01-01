@@ -20,8 +20,10 @@
 							</xf:cell>
 							<xf:cell>{$theme.name}</xf:cell>
 							<xf:cell>
-								<xf:if is="$built.{$theme.key} AND $styles.{$built.{$theme.key}}">
-									<a href="{{ link('styles/style-properties', $styles.{$built.{$theme.key}}) }}">{$styles.{$built.{$theme.key}}.title}</a>
+								<xf:set var="$builtStyleId" value="{$built.{$theme.key}}" />
+								<xf:set var="$builtStyle" value="{$styles.{$builtStyleId}}" />
+								<xf:if is="$builtStyleId AND $builtStyle">
+									<a href="{{ link('styles/style-properties', $builtStyle) }}">{$builtStyle.title}</a>
 								<xf:else />
 									<span class="u-muted">{{ phrase('tt_not_built_yet') }}</span>
 								</xf:if>
@@ -90,7 +92,7 @@
 								</xf:foreach>
 							</ul>
 						</details>
-					<xf:elseif is="$shift.roster is defined" />
+					<xf:elseif is="$shift.roster !== null" />
 						<div class="ttEventBox-empty">{{ phrase('tt_no_one_signed_up_yet') }}</div>
 					</xf:if>
 				</li>
