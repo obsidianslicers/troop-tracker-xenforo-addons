@@ -16,6 +16,7 @@ use XF\Api\Mvc\Reply\ApiResult as ApiResultReply;
  * Needs only the API key:
  *
  *   GET  /api/trooper-api/version
+ *   POST /api/trooper-api/event-cache   event_id=N  (clears what the forum cached about event N)
  *
  * The acting user is always \XF::visitor() (the authenticated session user
  * or the API user resolved from XF-Api-Key / XF-Api-User headers).
@@ -36,11 +37,41 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
             return;
         }
 
+        // Troop Tracker clears an event's cached box with its super user API key; a member's own
+        // key or a guest key can't
+        if (stripos($action, 'eventcache') !== false) {
+            $key = \XF::apiKey();
+
+            if (!$key || $key->key_type !== 'super') {
+                throw $this->exception($this->noPermission());
+            }
+
+            return;
+        }
+
         if (!\XF::visitor()->user_id) {
             throw $this->exception(
                 $this->apiResult(['error' => 'You must be logged in.'])
             );
         }
+    }
+
+    /**
+     * POST event-cache: Troop Tracker saved a change to one event (a sign-up, a cancellation, a
+     * status change or an edit), so the forum drops what it cached about that event and its live
+     * box shows the change on the next page view. Only ever one event; nothing else is cleared.
+     */
+    public function actionPostEventCache(ParameterBag $params): ApiResultReply
+    {
+        $eventId = $this->filter('event_id', 'uint');
+
+        if (!$eventId) {
+            return $this->apiError('event_id is required.', 'event_id_required', [], 400);
+        }
+
+        $cleared = \ObsidianSlicers\TroopTracker\Service\TrackerApi::clearEvent($eventId);
+
+        return $this->apiSuccess(['cleared' => $cleared]);
     }
 
     public function actionBlockUser(ParameterBag $params): ApiResultReply

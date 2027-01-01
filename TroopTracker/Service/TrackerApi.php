@@ -4,8 +4,13 @@ namespace ObsidianSlicers\TroopTracker\Service;
 
 /**
  * Reads Troop Tracker's forum API (the tracker's XenForo plugin 1.2.0 or newer) with the Tracker
- * read key. Answers are kept in xf_tt_tracker_cache for a few minutes, so a busy thread costs
- * the tracker one request, and a slow or offline tracker never holds up a forum page for long.
+ * read key. Answers are kept in xf_tt_tracker_cache for 5 minutes, so a busy thread costs the
+ * tracker one request, and a slow or offline tracker never holds up a forum page for long.
+ *
+ * Each cached answer about an event is tagged with its event id, and lists that show events
+ * (upcoming troops, my next troop) with 0, so the tracker can clear one event when it changes
+ * (clearEvent). A cleared or expired answer is kept for a week: while the tracker can't be
+ * reached, the last answer is shown, marked stale, to the same viewer it was fetched for.
  */
 class TrackerApi
 {
@@ -19,6 +24,15 @@ class TrackerApi
     public const DOWN_SECONDS = 60;
 
     private const DOWN_KEY = 'tracker-down';
+
+    /** How long an expired answer is kept to show while the tracker can't be reached. */
+    public const STALE_SECONDS = 604800;
+
+    /** The event_id of cached lists that show events, cleared along with any event. */
+    private const ANY_EVENT = 0;
+
+    /** @var bool whether the last answer was an old one shown because the tracker is down */
+    private $stale = false;
 
     /** @var bool set once the tracker fails in this request, so a page waits on it only once */
     private static $down = false;
@@ -59,19 +73,49 @@ class TrackerApi
     {
         $query = $tracker_id ? ['trackerid' => $tracker_id] : [];
 
-        return $this->get('events/' . $event_id, $query)['event'] ?? null;
+        return $this->markStale($this->get('events/' . $event_id, $query, $event_id)['event'] ?? null);
     }
 
     public function threadEvent(int $thread_id, ?int $tracker_id): ?array
     {
         $query = $tracker_id ? ['trackerid' => $tracker_id] : [];
 
-        return $this->get('threads/' . $thread_id, $query)['event'] ?? null;
+        // the event's id is known only from the answer, so remember() tags the row with it
+        return $this->markStale($this->get('threads/' . $thread_id, $query, null, true)['event'] ?? null);
     }
 
     public function nextTroop(int $tracker_id): ?array
     {
-        return $this->get('next-troop', ['trackerid' => $tracker_id])['next_troop'] ?? null;
+        return $this->get('next-troop', ['trackerid' => $tracker_id], self::ANY_EVENT)['next_troop'] ?? null;
+    }
+
+    /**
+     * Expires every cached answer about one event (every viewer's copy, by event or by thread)
+     * and the lists that show events, so the next page view asks the tracker again. The rows
+     * stay, to show while the tracker can't be reached.
+     */
+    public static function clearEvent(int $event_id): int
+    {
+        if ($event_id <= 0) {
+            return 0;
+        }
+
+        // expired a second ago rather than deleted, so the hourly prune keeps them for a week
+        return \XF::db()->update(
+            'xf_tt_tracker_cache',
+            ['expires_at' => \XF::$time - 1],
+            'event_id IN (?, ?) AND expires_at >= ?',
+            [$event_id, self::ANY_EVENT, \XF::$time]
+        );
+    }
+
+    private function markStale(?array $event): ?array
+    {
+        if ($event !== null && $this->stale) {
+            $event['stale'] = true;
+        }
+
+        return $event;
     }
 
     public function themes(): array
@@ -81,7 +125,7 @@ class TrackerApi
 
     public function upcomingEvents(int $limit): array
     {
-        return $this->get('events', ['limit' => max(1, min(10, $limit))])['events'] ?? [];
+        return $this->get('events', ['limit' => max(1, min(10, $limit))], self::ANY_EVENT)['events'] ?? [];
     }
 
     /**
@@ -114,8 +158,10 @@ class TrackerApi
      * The tracker's JSON answer, or null when it isn't set up, is unreachable, or has nothing
      * there (a 404 is remembered longer, so threads without an event stay cheap).
      */
-    private function get(string $path, array $query): ?array
+    private function get(string $path, array $query, ?int $event_id = null, bool $tag_by_answer = false): ?array
     {
+        $this->stale = false;
+
         if (!self::isConfigured()) {
             return null;
         }
@@ -132,14 +178,30 @@ class TrackerApi
             return $cached;
         }
 
-        if ($this->isDown()) {
+        if (!$this->isDown()) {
+            [$data, $seconds] = $this->fetch($url);
+
+            if ($seconds > 0) {
+                if ($tag_by_answer && isset($data['event']['id'])) {
+                    $event_id = (int) $data['event']['id'];
+                }
+
+                $this->remember($key, $data, $seconds, $event_id);
+
+                return $data;
+            }
+        }
+
+        // the tracker can't be reached: the last answer this same URL (and so this same viewer) got
+        $old = $this->cached($key, true);
+
+        if ($old === false || $old === null) {
             return null;
         }
 
-        [$data, $seconds] = $this->fetch($url);
-        $this->remember($key, $data, $seconds);
+        $this->stale = true;
 
-        return $data;
+        return $old;
     }
 
     /**
@@ -181,16 +243,16 @@ class TrackerApi
     }
 
     /**
-     * @return array|null|false false when nothing fresh is cached
+     * @return array|null|false false when nothing fresh (or, with $stale_too, nothing at all) is cached
      */
-    private function cached(string $key)
+    private function cached(string $key, bool $stale_too = false)
     {
         $row = \XF::db()->fetchRow(
             'SELECT data, expires_at FROM xf_tt_tracker_cache WHERE cache_key = ?',
             $key
         );
 
-        if (!$row || $row['expires_at'] < \XF::$time) {
+        if (!$row || (!$stale_too && $row['expires_at'] < \XF::$time)) {
             return false;
         }
 
@@ -217,16 +279,17 @@ class TrackerApi
         }
     }
 
-    private function remember(string $key, ?array $data, int $seconds): void
+    private function remember(string $key, ?array $data, int $seconds, ?int $event_id = null): void
     {
         if ($seconds <= 0) {
             return;
         }
 
         \XF::db()->query(
-            'INSERT INTO xf_tt_tracker_cache (cache_key, data, expires_at) VALUES (?, ?, ?)
-             ON DUPLICATE KEY UPDATE data = VALUES(data), expires_at = VALUES(expires_at)',
-            [$key, $data === null ? '' : json_encode($data), \XF::$time + $seconds]
+            'INSERT INTO xf_tt_tracker_cache (cache_key, data, expires_at, event_id) VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE data = VALUES(data), expires_at = VALUES(expires_at),
+                event_id = VALUES(event_id)',
+            [$key, $data === null ? '' : json_encode($data), \XF::$time + $seconds, $event_id]
         );
     }
 }

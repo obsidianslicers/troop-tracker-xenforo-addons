@@ -64,6 +64,9 @@
   <template type="public" title="tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:css src="tt_tracker.less" />
 
 <div class="ttEventBox">
+	<xf:if is="$event.stale">
+		<div class="ttEventBox-stale"><xf:fa icon="fa-exclamation-triangle" /> {{ phrase('tt_tracker_unreachable_showing_saved') }}</div>
+	</xf:if>
 	<div class="ttEventBox-header">
 		<div class="ttEventBox-title">
 			<a href="{$eventUrl}" class="ttEventBox-name">{$event.name}</a>
@@ -119,6 +122,53 @@
 				</li>
 			</xf:foreach>
 		</ul>
+	</xf:if>
+
+	<xf:if is="$details">
+		<div class="ttEventBox-details">
+			<xf:if is="$details.credit_notice">
+				<div class="ttEventBox-notice"><xf:fa icon="fa-info-circle" /> {$details.credit_notice}</div>
+			</xf:if>
+			<dl class="ttEventBox-facts">
+				<xf:if is="$details.venue_address">
+					<div class="ttEventBox-fact ttEventBox-fact--wide"><dt><xf:fa icon="fa-map-marker-alt" /> {{ phrase('tt_location') }}</dt><dd>{$details.venue_address}</dd></div>
+				</xf:if>
+				<xf:if is="$details.event_website">
+					<div class="ttEventBox-fact ttEventBox-fact--wide"><dt><xf:fa icon="fa-link" /> {{ phrase('tt_website') }}</dt><dd><a href="{$details.event_website}" class="link link--external" target="_blank" rel="nofollow ugc noopener">{$details.event_website}</a></dd></div>
+				</xf:if>
+				<xf:if is="$details.expected_attendees">
+					<div class="ttEventBox-fact"><dt>{{ phrase('tt_attendees') }}</dt><dd>{$details.expected_attendees|number}</dd></div>
+				</xf:if>
+				<xf:if is="$details.requested_number_characters">
+					<div class="ttEventBox-fact"><dt>{{ phrase('tt_requested') }}</dt><dd>{$details.requested_number_characters|number}</dd></div>
+				</xf:if>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_parking') }}</dt><dd>{{ $details.parking_available ? phrase('yes') : phrase('no') }}</dd></div>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_blasters') }}</dt><dd>{{ $details.allow_blasters ? phrase('yes') : phrase('no') }}</dd></div>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_props_sabers') }}</dt><dd>{{ $details.allow_props ? phrase('yes') : phrase('no') }}</dd></div>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_accessible') }}</dt><dd>{{ $details.accessible ? phrase('yes') : phrase('no') }}</dd></div>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_secure_changing_area') }}</dt><dd>{{ $details.secure_staging_area ? phrase('yes') : phrase('no') }}</dd></div>
+				<xf:if is="$details.requested_character_types">
+					<div class="ttEventBox-fact ttEventBox-fact--wide"><dt>{{ phrase('tt_character_types') }}</dt><dd>{$details.requested_character_types}</dd></div>
+				</xf:if>
+			</dl>
+			<xf:if is="$amenitiesHtml">
+				<div class="ttEventBox-section">
+					<h4 class="ttEventBox-sectionTitle">{{ phrase('tt_changing_area_amenities') }}</h4>
+					<div class="bbWrapper">{$amenitiesHtml|raw}</div>
+				</div>
+			</xf:if>
+			<div class="ttEventBox-section">
+				<h4 class="ttEventBox-sectionTitle"><xf:fa icon="fa-bullhorn" /> {{ phrase('tt_organizer_comments') }}</h4>
+				<xf:if is="$commentsHtml">
+					<div class="bbWrapper">{$commentsHtml|raw}</div>
+				<xf:else />
+					<div class="ttEventBox-empty">{{ phrase('tt_no_additional_comments') }}</div>
+				</xf:if>
+				<xf:if is="$details.referred_by">
+					<div class="ttEventBox-referred">{{ phrase('tt_referred_by_x', {'name': $details.referred_by}) }}</div>
+				</xf:if>
+			</div>
+		</div>
 	</xf:if>
 
 	<div class="ttEventBox-footer">
@@ -298,6 +348,72 @@
 .ttEventBox-empty
 {
 	margin-top: 2px;
+}
+
+.ttEventBox-stale
+{
+	padding: @xf-paddingSmall @xf-paddingLarge;
+	background: @xf-contentHighlightBg;
+	color: @xf-textColorAttention;
+	font-size: @xf-fontSizeSmall;
+	border-bottom: @xf-borderSize solid @xf-borderColorLight;
+}
+
+.ttEventBox-details
+{
+	padding: @xf-paddingMedium @xf-paddingLarge;
+	border-top: @xf-borderSize solid @xf-borderColorLight;
+}
+
+.ttEventBox-notice
+{
+	margin-bottom: @xf-paddingMedium;
+	font-weight: @xf-fontWeightHeavy;
+}
+
+.ttEventBox-facts
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: @xf-paddingSmall @xf-paddingLarge;
+	margin: 0;
+
+	dt
+	{
+		color: @xf-textColorMuted;
+		font-size: @xf-fontSizeSmaller;
+	}
+
+	dd
+	{
+		margin: 0;
+		word-break: break-word;
+	}
+}
+
+.ttEventBox-fact--wide
+{
+	grid-column: 1 / -1;
+}
+
+.ttEventBox-section
+{
+	margin-top: @xf-paddingLarge;
+}
+
+.ttEventBox-sectionTitle
+{
+	margin: 0 0 @xf-paddingSmall;
+	font-size: @xf-fontSizeNormal;
+	font-weight: @xf-fontWeightHeavy;
+}
+
+.ttEventBox-referred
+{
+	margin-top: @xf-paddingSmall;
+	color: @xf-textColorMuted;
+	font-size: @xf-fontSizeSmall;
+	font-style: italic;
 }
 
 .ttEventBox-footer

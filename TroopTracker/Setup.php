@@ -58,6 +58,14 @@ class Setup extends AbstractSetup
         $schema = $this->schemaManager();
 
         if ($schema->tableExists('xf_tt_tracker_cache')) {
+            // an early 1.3.0 test install made the table without event_id
+            if (!$schema->columnExists('xf_tt_tracker_cache', 'event_id')) {
+                $schema->alterTable('xf_tt_tracker_cache', function (\XF\Db\Schema\Alter $table) {
+                    $table->addColumn('event_id', 'int')->nullable();
+                    $table->addKey('event_id');
+                });
+            }
+
             return;
         }
 
@@ -65,7 +73,10 @@ class Setup extends AbstractSetup
             $table->addColumn('cache_key', 'varbinary', 64)->primaryKey();
             $table->addColumn('data', 'mediumblob');
             $table->addColumn('expires_at', 'int');
+            // the event an answer is about (0 for lists of events), so one event can be cleared
+            $table->addColumn('event_id', 'int')->nullable();
             $table->addKey('expires_at');
+            $table->addKey('event_id');
         });
     }
 }

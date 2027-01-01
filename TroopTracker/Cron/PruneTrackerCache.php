@@ -3,14 +3,19 @@
 namespace ObsidianSlicers\TroopTracker\Cron;
 
 /**
- * Hourly: drops expired Troop Tracker answers from xf_tt_tracker_cache, and keeps the forum's
+ * Hourly: drops Troop Tracker answers that expired over a week ago from xf_tt_tracker_cache (the
+ * rest stay, to show while the tracker can't be reached), and keeps the forum's
  * default style in step with the tracker's default theme when an admin asked for that.
  */
 class PruneTrackerCache
 {
     public static function run(): void
     {
-        \XF::db()->delete('xf_tt_tracker_cache', 'expires_at < ?', \XF::$time);
+        \XF::db()->delete(
+            'xf_tt_tracker_cache',
+            'expires_at < ?',
+            \XF::$time - \ObsidianSlicers\TroopTracker\Service\TrackerApi::STALE_SECONDS
+        );
 
         \ObsidianSlicers\TroopTracker\Service\StyleBuilder::followTrackerDefault();
     }

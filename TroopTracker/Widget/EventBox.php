@@ -34,7 +34,7 @@ class EventBox extends AbstractWidget
 
         return $this->renderer('tt_widget_event_box', [
             'title' => $this->getTitle(),
-            'box' => EventBoxService::render($event),
+            'box' => EventBoxService::render($event, false),
         ]);
     }
 

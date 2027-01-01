@@ -32,6 +32,7 @@ ObsidianSlicers/TroopTracker/
 ├── Api/Controller/
 │   ├── Smilies.php                     GET    /api/smilies/
 │   ├── TrooperApi.php                  GET    /api/trooper-api/version
+│   │                                   POST   /api/trooper-api/event-cache
 │   │                                   GET    /api/trooper-api/block-user
 │   │                                   GET    /api/trooper-api/report-post
 │   │                                   POST   /api/trooper-api/watch-thread
@@ -101,13 +102,13 @@ With a read key, the forum can show live tracker data. It needs Troop Tracker's 
 
 Then any of these can be turned on:
 
-- **Event box in a post:** `[TROOPTRACKER=123][/TROOPTRACKER]` shows event 123's status, each shift with spots left, and a **Sign up** button. A member already going sees "You're going". If the tracker can't be reached, it shows a link instead.
+- **Event box in a post:** `[TROOPTRACKER=123][/TROOPTRACKER]` shows event 123's status, each shift with spots left and its roster, a **Sign up** button, and the event's details (location, website, attendees, parking, blasters, amenities, organizer comments). A member already going sees "You're going". The details show only to members who can read the event's own forum thread, so the tag in another forum shows none. Threads the tracker makes with this box keep only the event's name, address and a tracker link as text, for forum search, alert emails and quotes.
 - **Event box widget:** add the **Troop Tracker: event box** widget to the *Thread view: Sidebar* position under **Appearance > Widgets**. It shows the box on any thread a tracker event is linked to, and nothing on other threads.
 - **Upcoming troops widget:** add **Troop Tracker: upcoming troops** anywhere (the forum list sidebar works well) and pick how many troops to show.
 - **TKIDs:** turn on **Show TKIDs on posts, profiles and tooltips**. Each member's TKID and name, linked to their service record, then show under their name on posts, on their profile and in their member tooltip. It uses the `trackerid`, `tkid` and `fullname` custom fields that the tracker's user sync fills in, and needs only the Tracker URL. This replaces the template edits the old setup steps had you make by hand. If your styles still have them, **Appearance > Troop Tracker styles** lists them and can remove just those blocks.
 - **Trooper cards:** turn on **Show trooper cards on posts** to add each member's troop count to their card on posts and their profile. This needs the read key. Minors, troopers who aren't active, and troopers who turned their card off on the tracker never get a count.
 
-Every link opens the tracker through `/go`, so members arrive signed in. Answers from the tracker are kept for 5 minutes in the `xf_tt_tracker_cache` table (30 minutes for a thread with no event), so a busy thread costs the tracker one request, and a slow tracker holds a page up for at most 3 seconds. An hourly cron entry clears old answers.
+Every link opens the tracker through `/go`, so members arrive signed in. Answers from the tracker are kept for 5 minutes in the `xf_tt_tracker_cache` table (30 minutes for a thread with no event), so a busy thread costs the tracker one request, and a slow tracker holds a page up for at most 3 seconds. When a sign-up, cancellation, status change or edit is saved, the tracker clears that one event (`POST api/trooper-api/event-cache`), so the box shows it on the next page view; if that call fails, the 5 minutes still apply. While the tracker can't be reached, the box shows the last answer it got, with a warning. An hourly cron entry removes answers that expired over a week ago.
 
 ### Option B — CLI (recommended for development)
 
@@ -407,6 +408,14 @@ Returns the add-on's version, so Troop Tracker knows which features the forum su
 ```
 
 ---
+
+### POST `api/trooper-api/event-cache`
+
+Troop Tracker calls this after it saves a change to an event. It needs a **super user** API key (a member's or guest key gets a 403) and one parameter, `event_id`. It expires everything the forum cached about that event, for every member, and the upcoming troops and next troop lists; nothing else.
+
+```json
+{ "success": true, "cleared": 3 }
+```
 
 ### GET `api/trooper-api/block-user`
 
