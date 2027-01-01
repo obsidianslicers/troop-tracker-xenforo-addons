@@ -18,6 +18,7 @@ Custom XenForo addon for the Troop Tracking Xenforo integration. Exposes API end
 5. [Endpoints Reference](#endpoints-reference)
 6. [API Scopes](#api-scopes)
 7. [Development — CLI Commands](#development--cli-commands)
+8. [Automatic Deploy](#automatic-deploy)
 
 ---
 
@@ -573,3 +574,38 @@ php cmd.php xf:rebuild-caches
 # Export current DB state back to _data XML files (after making changes in admin panel)
 php cmd.php xf-dev:export --addon "ObsidianSlicers/TroopTracker"
 ```
+
+---
+
+## Automatic Deploy
+
+Every change merged to `main` goes live on the forum by itself, the same way Troop Tracker deploys. The **Deploy to the forum** workflow (`.github/workflows/deploy.yml`) connects to the forum server over SSH, updates a clone of this repository there, and runs `deploy/deploy.sh`, which:
+
+1. Checks `addon.json` and every PHP file for syntax errors, so a broken file never reaches the forum.
+2. Puts the add-on folder into `src/addons/ObsidianSlicers/TroopTracker`, replacing the old folder so files removed from the add-on go too (development output and release zips are left out).
+3. Runs `xf:addon-install` the first time, `xf:addon-upgrade` when `version_id` in `addon.json` went up, and `xf:addon-rebuild` otherwise, so `_data` changes land even without a new version.
+
+If the checks fail, or the rebuild fails, the forum keeps the previous files. If an install or upgrade fails part way, the new files stay and the log says how to finish it.
+
+You can also run it by hand from **Actions > Deploy to the forum > Run workflow**, or on the server with `deploy/deploy.sh /path/to/forum`.
+
+### Releasing a new version
+
+Bump the version for any change other garrisons should install: `php cmd.php xf-addon:bump-version ObsidianSlicers/TroopTracker`, or raise `version_id` and `version_string` in `addon.json`. Then build the release zip for them as in [Installation](#installation).
+
+### One-time setup
+
+In this repository's **Settings > Secrets and variables > Actions**:
+
+| Type | Name | Value |
+|---|---|---|
+| Secret | `FORUM_HOST` | The forum server's address |
+| Secret | `FORUM_USER` | The SSH user to deploy as |
+| Secret | `FORUM_SSH_KEY` | That user's private SSH key |
+| Variable | `FORUM_DIR` | The XenForo folder on the server (the one with `cmd.php`) |
+| Variable | `ADDON_CLONE_DIR` | Where to keep the clone of this repository, e.g. `/home/admin/troop-tracker-xenforo-addons` (created on the first run) |
+| Variable | `FORUM_PHP` | Optional: the PHP binary to use, when it isn't `php` |
+
+If the forum is on the same server as Troop Tracker, the secrets are the same values as Troop Tracker's `LIGHTSAIL_HOST`, `LIGHTSAIL_USER` and `LIGHTSAIL_SSH_KEY`.
+
+The SSH user needs `git`, PHP, and write access to `src/addons/ObsidianSlicers/` and `internal_data/` in the forum folder. Other garrisons' forks skip the workflow.
