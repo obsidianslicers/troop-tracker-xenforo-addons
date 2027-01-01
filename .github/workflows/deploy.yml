@@ -17,39 +17,49 @@ jobs:
     if: github.repository == 'obsidianslicers/troop-tracker-xenforo-addons'
 
     steps:
-      - name: Deploy the add-on to the forum
+      - name: Check the settings
+        env:
+          ADDON_CLONE_DIR: ${{ vars.ADDON_CLONE_DIR }}
+          FORUM_DIR: ${{ vars.FORUM_DIR }}
+        run: |
+          if [ -z "$FORUM_DIR" ] || [ -z "$ADDON_CLONE_DIR" ]; then
+            echo "❌ Set the FORUM_DIR and ADDON_CLONE_DIR repository variables."
+            exit 1
+          fi
+          # The upload folder is emptied on every deploy, so it must be a folder of its own.
+          case "$ADDON_CLONE_DIR" in
+            /*/*) ;;
+            *) echo "❌ ADDON_CLONE_DIR must be a full path at least two folders deep."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v4
+
+      # The forum server has no git, so the runner uploads the files.
+      - name: Upload the add-on to the forum server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.FORUM_HOST }}
+          username: ${{ secrets.FORUM_USER }}
+          key: ${{ secrets.FORUM_SSH_KEY }}
+          source: TroopTracker,deploy
+          target: ${{ vars.ADDON_CLONE_DIR }}
+          rm: true
+
+      - name: Install it on the forum
         uses: appleboy/ssh-action@v1.2.5
         env:
           ADDON_CLONE_DIR: ${{ vars.ADDON_CLONE_DIR }}
           FORUM_DIR: ${{ vars.FORUM_DIR }}
           FORUM_PHP: ${{ vars.FORUM_PHP }}
-          DEPLOY_SHA: ${{ github.sha }}
         with:
           host: ${{ secrets.FORUM_HOST }}
           username: ${{ secrets.FORUM_USER }}
           key: ${{ secrets.FORUM_SSH_KEY }}
-          envs: ADDON_CLONE_DIR,FORUM_DIR,FORUM_PHP,DEPLOY_SHA
+          envs: ADDON_CLONE_DIR,FORUM_DIR,FORUM_PHP
           command_timeout: 10m
           script: |
             set -euo pipefail
-
-            if [ -z "$FORUM_DIR" ] || [ -z "$ADDON_CLONE_DIR" ]; then
-              echo "❌ Set the FORUM_DIR and ADDON_CLONE_DIR repository variables."
-              exit 1
-            fi
-
-            if [ ! -d "$ADDON_CLONE_DIR/.git" ]; then
-              git clone https://github.com/obsidianslicers/troop-tracker-xenforo-addons.git \
-                "$ADDON_CLONE_DIR"
-            fi
-
-            cd "$ADDON_CLONE_DIR"
-            # Deploy exactly the commit that started this run.
-            git fetch --prune origin
-            git checkout --force --detach "$DEPLOY_SHA"
-
             if [ -n "$FORUM_PHP" ]; then
               export PHP="$FORUM_PHP"
             fi
-
-            bash deploy/deploy.sh "$FORUM_DIR"
+            bash "$ADDON_CLONE_DIR/deploy/deploy.sh" "$FORUM_DIR"
