@@ -24,6 +24,7 @@
   <phrase title="tt_full" version_id="1030070" version_string="1.3.0"><![CDATA[Full]]></phrase>
   <phrase title="tt_guest_of_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guest of {name}]]></phrase>
   <phrase title="tt_guests_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guests: {count}]]></phrase>
+  <phrase title="tt_my_next_troop" version_id="1030070" version_string="1.3.0"><![CDATA[My next troop]]></phrase>
   <phrase title="tt_no_one_signed_up_yet" version_id="1030070" version_string="1.3.0"><![CDATA[No one has signed up yet.]]></phrase>
   <phrase title="tt_no_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[No troops are open right now.]]></phrase>
   <phrase title="tt_not_built_yet" version_id="1030070" version_string="1.3.0"><![CDATA[Not built yet]]></phrase>

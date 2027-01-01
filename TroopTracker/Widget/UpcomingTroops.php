@@ -6,7 +6,8 @@ use ObsidianSlicers\TroopTracker\Service\TrackerApi;
 use XF\Widget\AbstractWidget;
 
 /**
- * The next open troops on the tracker, soonest first, each opening on the tracker through /go.
+ * The next open troops on the tracker, soonest first, each opening on the tracker through /go,
+ * with the visitor's own next troop on top when they have one.
  */
 class UpcomingTroops extends AbstractWidget
 {
@@ -20,7 +21,14 @@ class UpcomingTroops extends AbstractWidget
             return '';
         }
 
-        $events = (new TrackerApi())->upcomingEvents((int) $this->options['limit']);
+        $api = new TrackerApi();
+        $events = $api->upcomingEvents((int) $this->options['limit']);
+        $trackerId = TrackerApi::visitorTrackerId();
+        $next = $trackerId ? $api->nextTroop($trackerId) : null;
+
+        if ($next) {
+            $next['url'] = TrackerApi::goUrl((string) ($next['path'] ?? '/'));
+        }
 
         foreach ($events as &$event) {
             $event['url'] = TrackerApi::goUrl((string) ($event['path'] ?? '/'));
@@ -30,6 +38,7 @@ class UpcomingTroops extends AbstractWidget
         return $this->renderer('tt_widget_upcoming_troops', [
             'title' => $this->getTitle(),
             'events' => $events,
+            'next' => $next,
             'allUrl' => TrackerApi::goUrl('/events'),
         ]);
     }

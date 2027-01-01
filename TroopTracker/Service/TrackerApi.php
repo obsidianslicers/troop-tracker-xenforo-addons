@@ -69,6 +69,11 @@ class TrackerApi
         return $this->get('threads/' . $thread_id, $query)['event'] ?? null;
     }
 
+    public function nextTroop(int $tracker_id): ?array
+    {
+        return $this->get('next-troop', ['trackerid' => $tracker_id])['next_troop'] ?? null;
+    }
+
     public function themes(): array
     {
         return $this->get('themes', [])['themes'] ?? [];
