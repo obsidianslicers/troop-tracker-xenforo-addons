@@ -99,6 +99,9 @@ class StyleBuilder
 .p-nav .p-nav-list .p-navEl .p-navEl-link, .p-nav .p-navgroup-link { color: fade({$text}, 85%); }
 .p-nav .p-nav-list .p-navEl .p-navEl-link:hover, .p-nav .p-nav-list .p-navEl.is-selected .p-navEl-link { color: {$text}; }
 .p-nav .p-nav-list .p-navEl .p-navEl-splitTrigger { color: fade({$text}, 85%); }
+.p-footer { background: {$navbar}; color: fade({$text}, 80%); }
+.p-footer a, .p-footer-linkList a, .p-footer-copyright a, .p-footer .button { color: {$text}; }
+.p-footer-copyright, .p-footer-debug { color: fade({$text}, 70%); }
 .node:not(.node--unread) .node-icon i { color: fade({$text}, 40%); }
 .button:not(.button--primary):not(.button--cta), a.button:not(.button--primary):not(.button--cta) { color: {$text}; }
 .bbWrapper a, .bbWrapper a.link { color: {$link}; }
