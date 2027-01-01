@@ -25,10 +25,16 @@ class StyleBuilder
      * @param array<int, array> $themes the tracker's /forum-api/themes answer
      * @return array<string, int> theme key => style id
      */
-    public function build(array $themes): array
+    public function build(array $themes, bool $setDefault = false): array
     {
         $built = self::builtStyles();
         $parent_id = (int) \XF::options()->defaultStyleId ?: 1;
+
+        // Once one of our styles is the default, keep new ones under the style it came from
+        if (in_array($parent_id, $built, true)) {
+            $own = \XF::em()->find('XF:Style', $parent_id);
+            $parent_id = $own ? (int) $own->parent_id : 1;
+        }
 
         foreach ($themes as $theme) {
             $key = (string) ($theme['key'] ?? '');
@@ -47,7 +53,30 @@ class StyleBuilder
 
         \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::CACHE_KEY, $built);
 
+        if ($setDefault) {
+            $this->makeDefault($themes, $built);
+        }
+
         return $built;
+    }
+
+    /**
+     * The forum's default style becomes the style of the tracker's default theme (the one guests
+     * and new troopers see there), so both sites open with the same look.
+     *
+     * @param array<string, int> $built
+     */
+    private function makeDefault(array $themes, array $built): void
+    {
+        foreach ($themes as $theme) {
+            $styleId = $built[(string) ($theme['key'] ?? '')] ?? null;
+
+            if (!empty($theme['is_default']) && $styleId) {
+                \XF::repository('XF:Option')->updateOption('defaultStyleId', $styleId);
+
+                return;
+            }
+        }
     }
 
     private function styleFor(?int $style_id, int $parent_id, string $name): \XF\Entity\Style

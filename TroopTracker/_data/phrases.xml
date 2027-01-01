@@ -26,6 +26,8 @@
   <phrase title="tt_full" version_id="1030070" version_string="1.3.0"><![CDATA[Full]]></phrase>
   <phrase title="tt_guest_of_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guest of {name}]]></phrase>
   <phrase title="tt_guests_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guests: {count}]]></phrase>
+  <phrase title="tt_make_default_style" version_id="1030070" version_string="1.3.0"><![CDATA[Make the tracker's default theme the forum's default style]]></phrase>
+  <phrase title="tt_make_default_style_hint" version_id="1030070" version_string="1.3.0"><![CDATA[Guests and members who haven't picked a style see the same look on both sites. Members who picked their own style keep it.]]></phrase>
   <phrase title="tt_my_next_troop" version_id="1030070" version_string="1.3.0"><![CDATA[My next troop]]></phrase>
   <phrase title="tt_no_one_signed_up_yet" version_id="1030070" version_string="1.3.0"><![CDATA[No one has signed up yet.]]></phrase>
   <phrase title="tt_no_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[No troops are open right now.]]></phrase>
@@ -42,6 +44,7 @@
   <phrase title="tt_stand_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Stand-by: {count}]]></phrase>
   <phrase title="tt_style_built_from_tracker_theme" version_id="1030070" version_string="1.3.0"><![CDATA[Built from a Troop Tracker theme. Use Appearance > Troop Tracker styles to bring it up to date.]]></phrase>
   <phrase title="tt_tkid" version_id="1030070" version_string="1.3.0"><![CDATA[TKID]]></phrase>
+  <phrase title="tt_tracker_default" version_id="1030070" version_string="1.3.0"><![CDATA[tracker default]]></phrase>
   <phrase title="tt_tracker_styles_explain" version_id="1030070" version_string="1.3.0"><![CDATA[Builds one forum style for each Troop Tracker theme, with the same colours, so the forum and the tracker look alike. Members pick one under Preferences > Style. Run it again after the tracker's themes change; it updates the same styles.]]></phrase>
   <phrase title="tt_tracker_styles_need_key" version_id="1030070" version_string="1.3.0"><![CDATA[Set the Tracker URL and Tracker read key under Options > Troop Tracker first.]]></phrase>
   <phrase title="tt_tracker_themes_unavailable" version_id="1030070" version_string="1.3.0"><![CDATA[The tracker didn't send its themes. Check the Tracker URL and read key, and that the tracker's XenForo plugin is 1.2.0 or newer.]]></phrase>

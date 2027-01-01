@@ -42,7 +42,7 @@ class TrackerStyles extends AbstractController
             return $this->error(\XF::phrase('tt_tracker_themes_unavailable'));
         }
 
-        (new StyleBuilder())->build($themes);
+        (new StyleBuilder())->build($themes, (bool) $this->filter('set_default', 'bool'));
 
         return $this->redirect($this->buildLink('troop-tracker-styles'), \XF::phrase('tt_forum_styles_built'));
     }

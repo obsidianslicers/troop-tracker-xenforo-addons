@@ -34,7 +34,7 @@
 									<span style="display:inline-block;width:18px;height:18px;border:1px solid #888;border-radius:3px;background:{$color}" title="{$name}"></span>
 								</xf:foreach>
 							</xf:cell>
-							<xf:cell>{$theme.name}</xf:cell>
+							<xf:cell>{$theme.name}<xf:if is="$theme.is_default"> <span class="u-muted">({{ phrase('tt_tracker_default') }})</span></xf:if></xf:cell>
 							<xf:cell>
 								<xf:set var="$builtStyleId" value="{$built.{$theme.key}}" />
 								<xf:set var="$builtStyle" value="{$styles.{$builtStyleId}}" />
@@ -48,6 +48,11 @@
 					</xf:foreach>
 				</xf:datalist>
 			</div>
+			<xf:checkboxrow>
+				<xf:option name="set_default" value="1" checked="checked"
+					label="{{ phrase('tt_make_default_style') }}"
+					hint="{{ phrase('tt_make_default_style_hint') }}" />
+			</xf:checkboxrow>
 			<xf:submitrow submit="{{ phrase('tt_build_forum_styles') }}" icon="save" />
 		</div>
 	</xf:form>
