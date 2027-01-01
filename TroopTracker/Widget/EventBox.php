@@ -8,7 +8,7 @@ use XF\Widget\AbstractWidget;
 
 /**
  * The live event box for a troop's forum thread, in the thread sidebar. Shows nothing on a thread
- * no tracker event links to.
+ * no tracker event links to, or whose first post already has the box.
  */
 class EventBox extends AbstractWidget
 {
@@ -17,6 +17,12 @@ class EventBox extends AbstractWidget
         $thread = $this->contextParams['thread'] ?? null;
 
         if (!$thread instanceof \XF\Entity\Thread || !TrackerApi::isConfigured()) {
+            return '';
+        }
+
+        $firstPost = $thread->FirstPost;
+
+        if ($firstPost && stripos((string) $firstPost->message, '[TROOPTRACKER') !== false) {
             return '';
         }
 
