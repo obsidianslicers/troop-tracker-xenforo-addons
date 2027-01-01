@@ -161,13 +161,13 @@ class StyleBuilder
             $c['card_cap_bg'] ?? null, $navbar,
         ]));
         $link = self::legible($primary, $surfaces, '#ffffff');
-        $lighter = self::mix($primary, '#ffffff', 10);
-        $buttonHover = self::contrast('#ffffff', $lighter) >= 4.5
-            ? $lighter
-            : self::legible($primary, ['#ffffff'], '#000000');
-        // Styles whose primary colour can carry white text get a hover that keeps it readable.
-        $buttonRule = (self::contrast('#ffffff', $primary) ?? 0) >= 3
-            ? ".button.button--primary:not(.is-disabled):hover, a.button.button--primary:hover"
+        // Styles whose primary colour can carry white text keep it at 4.5:1, resting and hovered.
+        $buttonBg = self::legible($primary, ['#ffffff'], '#000000');
+        $buttonHover = self::mix($buttonBg, '#000000', 10);
+        $buttonRule = (self::contrast('#ffffff', $primary) ?? 0) >= 3.5
+            ? ".button.button--primary:not(.is-disabled), a.button.button--primary"
+                . " { background: {$buttonBg}; color: #ffffff; }\n"
+                . ".button.button--primary:not(.is-disabled):hover, a.button.button--primary:hover"
                 . " { background: {$buttonHover}; color: #ffffff; }"
             : '';
 
