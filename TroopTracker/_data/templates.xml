@@ -30,8 +30,18 @@
 	</div>
 </div>
 
-<xf:if is="$group">
-	<xf:macro template="option_macros" name="option_form_block" arg-group="{$group}" arg-options="{$options}" />
+<xf:if is="$options is not empty">
+	<xf:form action="{{ link('options/update') }}" ajax="true" class="block">
+		<div class="block-container">
+			<h2 class="block-header">{{ phrase('tt_settings') }}</h2>
+			<div class="block-body">
+				<xf:foreach loop="$options" value="$option">
+					<xf:macro template="option_macros" name="option_row" arg-option="{$option}" />
+				</xf:foreach>
+			</div>
+			<xf:submitrow icon="save" />
+		</div>
+	</xf:form>
 </xf:if>
 
 <div class="block">

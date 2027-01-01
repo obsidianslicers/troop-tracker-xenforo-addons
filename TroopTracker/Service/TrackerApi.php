@@ -110,6 +110,44 @@ class TrackerApi
     }
 
     /**
+     * Tells the tracker a member picked the Troop Tracker style for this theme. Logged and
+     * otherwise ignored when it fails: the member keeps their forum style either way.
+     */
+    public static function setTrooperTheme(int $trackerId, string $theme): bool
+    {
+        if (!self::isConfigured() || $trackerId <= 0) {
+            return false;
+        }
+
+        $url = rtrim((string) \XF::options()->ttTrackerUrl, '/')
+            . '/plugins/xenforo/forum-api/troopers/' . $trackerId . '/theme';
+
+        try {
+            $response = \XF::app()->http()->client()->post($url, [
+                'headers' => ['X-Tracker-Key' => (string) \XF::options()->ttTrackerKey, 'Accept' => 'application/json'],
+                'form_params' => ['theme' => $theme],
+                'timeout' => self::TIMEOUT_SECONDS,
+                'connect_timeout' => self::TIMEOUT_SECONDS,
+                'http_errors' => false,
+            ]);
+        } catch (\Throwable $e) {
+            \XF::logException($e, false, 'Troop Tracker theme could not be set: ');
+
+            return false;
+        }
+
+        $status = $response->getStatusCode();
+
+        if ($status < 200 || $status >= 300) {
+            \XF::logError("Troop Tracker answered HTTP $status when setting trooper $trackerId's theme");
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Asks the tracker for its themes, past the cache, for the dashboard's Test connection.
      *
      * @return array{ok: bool, message: string}

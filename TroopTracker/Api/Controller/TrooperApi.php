@@ -17,6 +17,7 @@ use XF\Api\Mvc\Reply\ApiResult as ApiResultReply;
  *
  *   GET  /api/trooper-api/version
  *   POST /api/trooper-api/event-cache   event_id=N  (clears what the forum cached about event N)
+ *   POST /api/trooper-api/trooper-style user_id=N&theme=sith  (a trooper's theme picked on the tracker)
  *
  * The acting user is always \XF::visitor() (the authenticated session user
  * or the API user resolved from XF-Api-Key / XF-Api-User headers).
@@ -39,7 +40,7 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
 
         // Troop Tracker clears an event's cached box with its super user API key; a member's own
         // key or a guest key can't
-        if (stripos($action, 'eventcache') !== false) {
+        if (stripos($action, 'eventcache') !== false || stripos($action, 'trooperstyle') !== false) {
             $key = \XF::apiKey();
 
             if (!$key || $key->key_type !== 'super') {
@@ -72,6 +73,29 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
         $cleared = \ObsidianSlicers\TroopTracker\Service\TrackerApi::clearEvent($eventId);
 
         return $this->apiSuccess(['cleared' => $cleared]);
+    }
+
+    /**
+     * POST trooper-style: a trooper picked a theme on Troop Tracker, so their forum account moves
+     * to the Troop Tracker style built for it. 404 when no style is built for that theme.
+     */
+    public function actionPostTrooperStyle(ParameterBag $params): \XF\Mvc\Reply\AbstractReply
+    {
+        $userId = $this->filter('user_id', 'uint');
+        $theme = $this->filter('theme', 'str');
+
+        /** @var \XF\Entity\User|null $user */
+        $user = $userId ? $this->em()->find('XF:User', $userId) : null;
+
+        if (!$user || $theme === '') {
+            return $this->apiError('user_id and theme are required.', 'user_and_theme_required', [], 400);
+        }
+
+        if (!\ObsidianSlicers\TroopTracker\Service\StyleSync::applyTrackerTheme($user, $theme)) {
+            return $this->apiError('No Troop Tracker style is built for that theme.', 'style_not_built', [], 404);
+        }
+
+        return $this->apiSuccess(['style_id' => $user->style_id]);
     }
 
     public function actionBlockUser(ParameterBag $params): ApiResultReply

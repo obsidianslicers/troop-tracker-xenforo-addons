@@ -33,6 +33,7 @@ ObsidianSlicers/TroopTracker/
 │   ├── Smilies.php                     GET    /api/smilies/
 │   ├── TrooperApi.php                  GET    /api/trooper-api/version
 │   │                                   POST   /api/trooper-api/event-cache
+│   │                                   POST   /api/trooper-api/trooper-style
 │   │                                   GET    /api/trooper-api/block-user
 │   │                                   GET    /api/trooper-api/report-post
 │   │                                   POST   /api/trooper-api/watch-thread
@@ -86,6 +87,12 @@ ObsidianSlicers/TroopTracker/
 ### Dashboard (1.3.0)
 
 **Admin > Troop Tracker** (its own section in the admin sidebar) is the add-on's dashboard: every setting, a **Test connection** button, which features and widgets are on, the Troop Tracker styles, any old TKID template edits, and the tracker cache with a button to clear it. The same settings are also under Setup > Options > Troop Tracker.
+
+### Troop Tracker styles (1.3.0)
+
+**Admin > Troop Tracker > Troop Tracker styles** (also under Appearance) reads the tracker's themes, with their colours, and **Build forum styles** makes one forum style for each (Troop Tracker: Stormtrooper, Clone, ...), or updates them in place. Build again after the tracker's colours change. Tick **Make the tracker's default theme the forum's default style** to keep the forum default in step; an hourly check follows it.
+
+A trooper's own choice follows them between the sites: picking a theme on the tracker moves their forum account to the matching Troop Tracker style, and picking one of those styles in the forum's style chooser sets their tracker theme. Other forum styles leave the tracker alone. This needs the Tracker read key, the forum account linked on the tracker, and the styles built.
 
 ### Tracker tab (1.3.0)
 
@@ -420,6 +427,10 @@ Troop Tracker calls this after it saves a change to an event. It needs a **super
 ```json
 { "success": true, "cleared": 3 }
 ```
+
+### POST `api/trooper-api/trooper-style`
+
+Troop Tracker calls this when a trooper picks a theme. It needs a **super user** API key, `user_id` and `theme` (the tracker's theme key, such as `sith`). The member moves to the Troop Tracker style built for that theme; 404 `style_not_built` when there isn't one.
 
 ### GET `api/trooper-api/block-user`
 
