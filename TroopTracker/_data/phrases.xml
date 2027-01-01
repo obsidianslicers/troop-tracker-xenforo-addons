@@ -1,2 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<phrases/>
+<phrases>
+  <phrase title="nav.ttTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker]]></phrase>
+  <phrase title="option.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Show Tracker tab]]></phrase>
+  <phrase title="option.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker URL]]></phrase>
+  <phrase title="option_explain.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Adds a Tracker tab to the forum's navigation for signed-in members. It signs them in to Troop Tracker with their forum account. Needs the Tracker URL and Troop Tracker's XenForo plugin 1.2.0 or newer. Rename the tab under Setup > Public navigation.]]></phrase>
+  <phrase title="option_explain.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Your Troop Tracker's address, for example https://tracker.example.com.]]></phrase>
+  <phrase title="option_group.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker]]></phrase>
+  <phrase title="option_group_description.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Connects the forum to your Troop Tracker.]]></phrase>
+  <phrase title="ttTrackerUrl_invalid" version_id="1030070" version_string="1.3.0"><![CDATA[Enter the tracker's full address, starting with https://.]]></phrase>
+</phrases>

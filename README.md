@@ -1,7 +1,7 @@
 # Troop Tracker — XenForo Addon
 
 **Addon ID:** `ObsidianSlicers/TroopTracker`  
-**Version:** 1.2.1  
+**Version:** 1.3.0  
 **Developer:** [Obsidian Slicers](https://github.com/obsidianslicers)  
 **Requires:** XenForo 2.2.0+
 
@@ -31,7 +31,8 @@ ObsidianSlicers/TroopTracker/
 │
 ├── Api/Controller/
 │   ├── Smilies.php                     GET    /api/smilies/
-│   ├── TrooperApi.php                  GET    /api/trooper-api/block-user
+│   ├── TrooperApi.php                  GET    /api/trooper-api/version
+│   │                                   GET    /api/trooper-api/block-user
 │   │                                   GET    /api/trooper-api/report-post
 │   │                                   POST   /api/trooper-api/watch-thread
 │   │                                   DELETE /api/trooper-api/watch-thread
@@ -55,7 +56,7 @@ ObsidianSlicers/TroopTracker/
 
 ### Option A — Admin Panel (recommended for production)
 
-1. Use the release zip from `TroopTracker/_releases/` (e.g. `ObsidianSlicers-TroopTracker-1.2.1.zip`). A plain zip of the add-on folder is rejected as "not a valid add-on": XenForo requires the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`. Build the release with `php cmd.php xf-addon:build-release ObsidianSlicers/TroopTracker`.
+1. Use the release zip from `TroopTracker/_releases/` (e.g. `ObsidianSlicers-TroopTracker-1.3.0.zip`). A plain zip of the add-on folder is rejected as "not a valid add-on": XenForo requires the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`. Build the release with `php cmd.php xf-addon:build-release ObsidianSlicers/TroopTracker`.
 2. Log in to **XenForo Admin Panel**.
 3. Go to **Admin > Add-ons > Install/Upgrade from archive**.
 4. Upload the zip and click **Install** or **Upgrade**.
@@ -67,6 +68,16 @@ ObsidianSlicers/TroopTracker/
 
 1. Delete the leftover `src/addons/ObsidianSlicers/TroopTracker/XF/` folder on the server. XenForo does not remove files dropped from an add-on.
 2. If the older `TroopTrackerViewAttachment` add-on is installed, uninstall it. Troop Tracker loads forum attachments through the API key, so it is no longer needed.
+
+### Tracker tab (1.3.0)
+
+The add-on can put a **Tracker** tab in the forum's navigation. Members who click it land on Troop Tracker signed in with their forum account (XenForo may ask them to approve Troop Tracker first). It needs Troop Tracker's XenForo plugin 1.2.0 or newer.
+
+1. Go to **Admin > Setup > Options > Troop Tracker**.
+2. Set **Tracker URL** to your tracker's address, for example `https://tracker.example.com`.
+3. Turn on **Show Tracker tab**.
+
+The tab is off until then, so upgrading changes nothing on its own. Rename or move it under **Setup > Public navigation**.
 
 ### Option B — CLI (recommended for development)
 
@@ -354,6 +365,16 @@ http://localhost:8888/forum/index.php?api/upgrade-stats/user&user_id=1
 | Status | Reason |
 |---|---|
 | 400 | `user_id` not provided |
+
+---
+
+### GET `api/trooper-api/version`
+
+Returns the add-on's version, so Troop Tracker knows which features the forum supports. Needs only the API key: no `XF-Api-User` and no scope.
+
+```json
+{ "version": "1.3.0", "version_id": 1030070 }
+```
 
 ---
 

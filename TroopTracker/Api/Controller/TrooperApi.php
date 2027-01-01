@@ -13,6 +13,10 @@ use XF\Api\Mvc\Reply\ApiResult as ApiResultReply;
  *   GET  /api/trooper-api/block-user?blocked_id=Y
  *   GET  /api/trooper-api/report-post?post_id=X&message=...
  *
+ * Needs only the API key:
+ *
+ *   GET  /api/trooper-api/version
+ *
  * The acting user is always \XF::visitor() (the authenticated session user
  * or the API user resolved from XF-Api-Key / XF-Api-User headers).
  */
@@ -26,6 +30,11 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
     protected function preDispatchController($action, ParameterBag $params): void
     {
         parent::preDispatchController($action, $params);
+
+        // Troop Tracker asks for the version with just the API key, to see which features the forum supports.
+        if (stripos($action, 'version') !== false) {
+            return;
+        }
 
         if (!\XF::visitor()->user_id) {
             throw $this->exception(
@@ -129,6 +138,20 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
     public function actionGetReportPost(ParameterBag $params): ApiResultReply
     {
         return $this->actionReportPost($params);
+    }
+
+    /**
+     * GET /api/trooper-api/version
+     */
+    public function actionGetVersion(ParameterBag $params): ApiResultReply
+    {
+        /** @var \XF\Entity\AddOn|null $addOn */
+        $addOn = $this->em()->find('XF:AddOn', 'ObsidianSlicers/TroopTracker');
+
+        return $this->apiResult([
+            'version' => $addOn ? $addOn->version_string : null,
+            'version_id' => $addOn ? $addOn->version_id : null,
+        ]);
     }
 
     public function actionPostWatchThread(ParameterBag $params): ApiResultReply

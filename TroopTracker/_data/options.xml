@@ -1,2 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<options/>
+<options>
+  <option option_id="ttTrackerUrl" edit_format="textbox" data_type="string" advanced="0" validation_class="ObsidianSlicers\TroopTracker\Option\TrackerUrl" validation_method="verifyOption">
+    <default_value></default_value>
+    <relation group_id="troopTracker" display_order="10"/>
+  </option>
+  <option option_id="ttShowTrackerTab" edit_format="onoff" data_type="boolean" advanced="0">
+    <default_value>0</default_value>
+    <relation group_id="troopTracker" display_order="20"/>
+  </option>
+</options>
