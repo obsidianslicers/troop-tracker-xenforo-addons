@@ -1,7 +1,7 @@
 # Troop Tracker — XenForo Addon
 
 **Addon ID:** `ObsidianSlicers/TroopTracker`  
-**Version:** 1.3.0  
+**Version:** 1.3.2  
 **Developer:** [Obsidian Slicers](https://github.com/obsidianslicers)  
 **Requires:** XenForo 2.2.0+
 
@@ -30,6 +30,10 @@ ObsidianSlicers/TroopTracker/
 ├── addon.json                          Addon metadata (ID, version, author)
 ├── Setup.php                           Install / upgrade / uninstall hooks
 │
+├── Admin/Controller/
+│   ├── Dashboard.php                   Admin > Troop Tracker dashboard
+│   └── TrackerStyles.php               Appearance > Troop Tracker styles
+│
 ├── Api/Controller/
 │   ├── Smilies.php                     GET    /api/smilies/
 │   ├── TrooperApi.php                  GET    /api/trooper-api/version
@@ -50,21 +54,29 @@ ObsidianSlicers/TroopTracker/
 │
 ├── BbCode/EventBox.php                 [TROOPTRACKER=id] live event box
 ├── Cron/PruneTrackerCache.php          Clears old tracker answers hourly
+├── Job/MatchMemberStyles.php           Moves linked members to their tracker theme's style
 ├── Option/TrackerUrl.php               Checks the Tracker URL option
 ├── Pub/Controller/Thread.php           Loads a thread page's trooper cards in one request
 ├── Service/
 │   ├── EventBox.php                    Renders the event box
+│   ├── OldTemplateEdits.php            Finds and removes the old hand-made TKID template edits
+│   ├── Post/EditorService.php          Silent event post rewrites skip the edit history
+│   ├── StyleBuilder.php                Builds one forum style per tracker theme
+│   ├── StyleSync.php                   Keeps a member's forum style and tracker theme the same
+│   ├── ThreadPrefixes.php              Makes the Open / Full / Cancelled / Completed prefixes
 │   └── TrackerApi.php                  Reads the tracker's forum API, with a 5-minute cache
 ├── Template/TrooperCard.php            TKID, name and troops on posts, profiles and tooltips
-├── Service/OldTemplateEdits.php        Finds and removes the old hand-made TKID template edits
 ├── Widget/
 │   ├── EventBox.php                    Event box in the thread sidebar
 │   └── UpcomingTroops.php              Next open troops
 │
 └── _data/
-    ├── routes.xml                      All 4 API route definitions
+    ├── routes.xml                      The 4 API routes and 2 admin routes
     ├── api_scopes.xml                  upgrades:read, usergroups:read, smilie:read
-    └── phrases.xml                     Display labels for the 3 API scopes
+    ├── options.xml                     Settings under Setup > Options > Troop Tracker
+    ├── templates.xml                   Admin pages, event box, widgets, trooper cards
+    ├── phrases.xml                     Every label and message the add-on shows
+    └── ...                             Other XenForo exports (cron, widgets, navigation, ...)
 ```
 
 ---
@@ -73,7 +85,7 @@ ObsidianSlicers/TroopTracker/
 
 ### Option A — Admin Panel (recommended for production)
 
-1. Download the zip (e.g. `ObsidianSlicers-TroopTracker-1.3.0.zip`) from the newest release on the [Releases page](https://github.com/obsidianslicers/troop-tracker-xenforo-addons/releases). Use that zip, not GitHub's "Source code" download: XenForo rejects a plain zip of the repository as "not a valid add-on", because it needs the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`.
+1. Download the zip (e.g. `ObsidianSlicers-TroopTracker-1.3.2.zip`) from the newest release on the [Releases page](https://github.com/obsidianslicers/troop-tracker-xenforo-addons/releases). Use that zip, not GitHub's "Source code" download: XenForo rejects a plain zip of the repository as "not a valid add-on", because it needs the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`.
 2. Log in to **XenForo Admin Panel**.
 3. Go to **Admin > Add-ons > Install/Upgrade from archive**.
 4. Upload the zip and click **Install** or **Upgrade**.
@@ -421,7 +433,7 @@ http://localhost:8888/forum/index.php?api/upgrade-stats/user&user_id=1
 Returns the add-on's version, so Troop Tracker knows which features the forum supports. Needs only the API key: no `XF-Api-User` and no scope.
 
 ```json
-{ "version": "1.3.0", "version_id": 1030070 }
+{ "version": "1.3.2", "version_id": 1030270 }
 ```
 
 ---
