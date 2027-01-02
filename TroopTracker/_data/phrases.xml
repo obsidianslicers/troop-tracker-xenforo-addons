@@ -117,6 +117,6 @@
   <phrase title="tt_match_member_styles" version_id="1030170" version_string="1.3.1"><![CDATA[Match members' forum styles to their tracker themes]]></phrase>
   <phrase title="tt_match_member_styles_hint" version_id="1030170" version_string="1.3.1"><![CDATA[After building, every member linked to the tracker moves to the Troop Tracker style of their tracker theme. The tracker wins, and nothing is sent back to it.]]></phrase>
   <phrase title="tt_matching_member_styles_x" version_id="1030170" version_string="1.3.1"><![CDATA[Matching members' forum styles... {count} moved]]></phrase>
-  <phrase title="tt_member_styles_tracker_unreachable" version_id="1030170" version_string="1.3.1"><![CDATA[The tracker couldn't be reached, so only some members were matched. Build again to finish.]]></phrase>
+  <phrase title="tt_member_styles_tracker_unreachable" version_id="1030170" version_string="1.3.1"><![CDATA[The tracker couldn't be reached, so the match stopped; the counts below are what it did before that. Build again when the tracker is back.]]></phrase>
   <phrase title="tt_member_styles_last_sync_x" version_id="1030170" version_string="1.3.1"><![CDATA[Last member match {date}: {moved} moved, {matched} already matched, {skipped} not found on the tracker.]]></phrase>
 </phrases>
