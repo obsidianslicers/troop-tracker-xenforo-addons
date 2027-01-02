@@ -45,9 +45,10 @@ class Setup extends AbstractSetup
     }
 
     /**
-     * The Tracker tab, TKIDs and trooper cards start on; each shows nothing until the Tracker URL
-     * (and, for cards, the key) is set. TKIDs stay off while a style still has the old hand-made
-     * TKID template edits, which would show every TKID twice.
+     * The Tracker tab, TKIDs and trooper cards start on, and the two widgets are placed; each
+     * shows nothing until the Tracker URL (and, for cards and widgets, the key) is set. TKIDs stay
+     * off while a style still has the old hand-made TKID template edits, which would show every
+     * TKID twice. This runs once, so a widget an admin removes later stays removed.
      */
     public function postInstall(array &$stateChanges): void
     {
@@ -76,6 +77,30 @@ class Setup extends AbstractSetup
             'ttShowTrooperCards' => 1,
             'ttShowTrooperIds' => $hasOldEdits ? 0 : 1,
         ]);
+
+        $this->placeWidget('tt_event_box', 'thread_view_sidebar');
+        $this->placeWidget('tt_upcoming_troops', 'forum_list_sidebar');
+    }
+
+    /**
+     * Adds the widget in that position, unless the forum already has one of its kind.
+     */
+    private function placeWidget(string $definitionId, string $position): void
+    {
+        $finder = \XF::finder('XF:Widget');
+        $exists = $finder->whereOr([['definition_id', $definitionId], ['widget_key', $definitionId]])->total();
+
+        if ($exists > 0) {
+            return;
+        }
+
+        /** @var \XF\Entity\Widget $widget */
+        $widget = \XF::em()->create('XF:Widget');
+        $widget->widget_key = $definitionId;
+        $widget->definition_id = $definitionId;
+        $widget->positions = [$position => 5];
+        $widget->options = [];
+        $widget->save();
     }
 
     /**
