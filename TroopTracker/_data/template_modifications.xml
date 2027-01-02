@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <template_modifications>
+  <modification type="public" template="PAGE_CONTAINER" modification_key="tt_holidays_head" description="Troop Tracker: Galactic Holidays look and script" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[</head>]]></find>
+    <replace><![CDATA[<xf:callback class="ObsidianSlicers\TroopTracker\Template\Holidays" method="renderHead"></xf:callback>
+</head>]]></replace>
+  </modification>
+  <modification type="public" template="PAGE_CONTAINER" modification_key="tt_holidays_banner" description="Troop Tracker: Galactic Holidays banner at the top of the page" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<div class="p-pageWrapper" id="top">]]></find>
+    <replace><![CDATA[<div class="p-pageWrapper" id="top">
+<xf:callback class="ObsidianSlicers\TroopTracker\Template\Holidays" method="renderBanner"></xf:callback>]]></replace>
+  </modification>
+  <modification type="public" template="PAGE_CONTAINER" modification_key="tt_holidays_controls" description="Troop Tracker: Galactic Holidays buttons in the footer" execution_order="10" enabled="1" action="preg_replace">
+    <find><![CDATA[#(\s*</footer>\s*</div>\s*<!-- closing p-pageWrapper -->)#]]></find>
+    <replace><![CDATA[
+<xf:callback class="ObsidianSlicers\TroopTracker\Template\Holidays" method="renderControls"></xf:callback>$1]]></replace>
+  </modification>
+  <modification type="public" template="PAGE_CONTAINER" modification_key="tt_holidays_stage" description="Troop Tracker: Galactic Holidays background and entrance" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[</body>]]></find>
+    <replace><![CDATA[<xf:callback class="ObsidianSlicers\TroopTracker\Template\Holidays" method="renderStage"></xf:callback>
+</body>]]></replace>
+  </modification>
   <modification type="public" template="member_tooltip" modification_key="tt_trooper_tooltip" description="Troop Tracker TKID and name in member tooltips" execution_order="10" enabled="1" action="preg_replace">
     <find><![CDATA[#(<xf:useractivity user="\$user"[^>]*/>\s*</xf:contentcheck>\s*</dd>\s*</dl>\s*</div>\s*</xf:if>)#]]></find>
     <replace><![CDATA[$1

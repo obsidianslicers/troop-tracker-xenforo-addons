@@ -67,6 +67,9 @@ class Setup extends AbstractSetup
         \ObsidianSlicers\TroopTracker\Service\StyleBuilder::builtStyles();
 
         $this->rebuildTrackerStyles();
+
+        // the Galactic Holidays styles, so a day's style is ready before the hourly cron runs
+        \ObsidianSlicers\TroopTracker\Service\Holidays::buildStyles();
     }
 
     /**

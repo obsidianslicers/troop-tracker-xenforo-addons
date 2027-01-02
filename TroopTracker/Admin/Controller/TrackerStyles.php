@@ -46,6 +46,7 @@ class TrackerStyles extends AbstractController
         }
 
         (new StyleBuilder())->build($themes, (bool) $this->filter('set_default', 'bool'));
+        \ObsidianSlicers\TroopTracker\Service\Holidays::buildStyles();
 
         if ($this->filter('match_members', 'bool')) {
             $jobId = $this->app->jobManager()->enqueueUnique(

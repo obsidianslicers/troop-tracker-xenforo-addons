@@ -10,11 +10,13 @@
   <phrase title="custom_bb_code_output.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[]]></phrase>
   <phrase title="custom_bb_code_title.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker event]]></phrase>
   <phrase title="nav.ttTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker]]></phrase>
+  <phrase title="option.ttShowHolidays" version_id="1040070" version_string="1.4.0"><![CDATA[Galactic Holidays]]></phrase>
   <phrase title="option.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Show Tracker tab]]></phrase>
   <phrase title="option.ttShowTrooperCards" version_id="1030070" version_string="1.3.0"><![CDATA[Show trooper cards on posts]]></phrase>
   <phrase title="option.ttShowTrooperIds" version_id="1030070" version_string="1.3.0"><![CDATA[Show TKIDs on posts, profiles and tooltips]]></phrase>
   <phrase title="option.ttTrackerKey" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker read key]]></phrase>
   <phrase title="option.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker URL]]></phrase>
+  <phrase title="option_explain.ttShowHolidays" version_id="1040070" version_string="1.4.0"><![CDATA[On the days Troop Tracker's Galactic Holidays plugin takes over the tracker (May the Fourth, Revenge of the Fifth, Life Day and the rest), the forum follows: it switches to that day's colours and shows the same moving background, entrance and "Use my own theme" button. The tracker decides which days are on, so switch days on, off or preview them there (Command Staff > Plugins > Galactic Holidays); forum administrators see a previewed day. April Fools' swapped words and joke missions stay on the tracker. Needs the tracker's Galactic Holidays plugin 1.1.0 or newer; without it, nothing changes.]]></phrase>
   <phrase title="option_explain.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Adds a Tracker tab to the forum's navigation for signed-in members. It signs them in to Troop Tracker with their forum account. Needs the Tracker URL and Troop Tracker's XenForo plugin 1.2.0 or newer. Rename the tab under Setup > Public navigation.]]></phrase>
   <phrase title="option.ttShowWidgets" version_id="1030170" version_string="1.3.1"><![CDATA[Show Troop Tracker widgets]]></phrase>
   <phrase title="option_explain.ttShowWidgets" version_id="1030170" version_string="1.3.1"><![CDATA[Shows the Troop event box beside event threads and the Upcoming troops list beside the forum list. Turn off to hide both at once; turned back on, they come back where they were. Each widget can still be moved or deleted under Appearance > Widgets.]]></phrase>
@@ -50,6 +52,7 @@
   <phrase title="tt_full" version_id="1030070" version_string="1.3.0"><![CDATA[Full]]></phrase>
   <phrase title="tt_guest_of_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guest of {name}]]></phrase>
   <phrase title="tt_guests_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guests: {count}]]></phrase>
+  <phrase title="tt_holiday_preview" version_id="1040070" version_string="1.4.0"><![CDATA[preview, only forum administrators see it]]></phrase>
   <phrase title="tt_location" version_id="1030070" version_string="1.3.0"><![CDATA[Location]]></phrase>
   <phrase title="tt_make_default_style" version_id="1030070" version_string="1.3.0"><![CDATA[Make the tracker's default theme the forum's default style]]></phrase>
   <phrase title="tt_make_default_style_hint" version_id="1030070" version_string="1.3.0"><![CDATA[Guests and members who haven't picked a style see the same look on both sites, and the forum follows if the tracker's default theme changes later (checked hourly). Members who picked their own style keep it.]]></phrase>
@@ -86,6 +89,7 @@
   <phrase title="tt_signed_up_x" version_id="1030070" version_string="1.3.0"><![CDATA[Signed up: {count}]]></phrase>
   <phrase title="tt_spots_left_x" version_id="1030070" version_string="1.3.0"><![CDATA[Spots left: {count}]]></phrase>
   <phrase title="tt_stand_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Stand-by: {count}]]></phrase>
+  <phrase title="tt_style_built_from_tracker_holiday" version_id="1040070" version_string="1.4.0"><![CDATA[Built from a Troop Tracker Galactic Holidays day. Used only on its day; members can't pick it.]]></phrase>
   <phrase title="tt_style_built_from_tracker_theme" version_id="1030070" version_string="1.3.0"><![CDATA[Built from a Troop Tracker theme. Use Appearance > Troop Tracker styles to bring it up to date.]]></phrase>
   <phrase title="tt_styles_built_x" version_id="1030070" version_string="1.3.0"><![CDATA[{count} built]]></phrase>
   <phrase title="tt_styles_row_explain" version_id="1030070" version_string="1.3.0"><![CDATA[One forum style for each of the tracker's themes.]]></phrase>
@@ -101,6 +105,7 @@
   <phrase title="tt_tracker_themes_unavailable" version_id="1030070" version_string="1.3.0"><![CDATA[The tracker didn't send its themes. Check the Tracker URL and read key, and that the tracker's XenForo plugin is 1.2.0 or newer.]]></phrase>
   <phrase title="tt_tracker_unreachable_showing_saved" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker can't be reached right now, so this shows the last saved details.]]></phrase>
   <phrase title="tt_troop_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker]]></phrase>
+  <phrase title="tt_troop_tracker_holiday_x_style" version_id="1040070" version_string="1.4.0"><![CDATA[Troop Tracker holiday: {name}]]></phrase>
   <phrase title="tt_troop_tracker_x_style" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: {name}]]></phrase>
   <phrase title="tt_troops_x" version_id="1030070" version_string="1.3.0"><![CDATA[Troops: {count}]]></phrase>
   <phrase title="tt_view_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View on the tracker]]></phrase>

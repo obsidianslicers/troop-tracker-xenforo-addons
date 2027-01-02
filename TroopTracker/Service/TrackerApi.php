@@ -288,6 +288,19 @@ class TrackerApi
         return $themes;
     }
 
+    /**
+     * Today's Galactic Holidays day on the tracker (the tracker's galactic-holidays plugin 1.1.0
+     * or newer), with every day's colours. It's public there, so it needs only the Tracker URL.
+     * Null when the plugin is off or the tracker can't be reached.
+     */
+    public function holidays(): ?array
+    {
+        $this->stale = false;
+        $base = rtrim(trim((string) \XF::options()->ttTrackerUrl), '/');
+
+        return $base === '' ? null : $this->getUrl($base . '/plugins/galactic-holidays/forum');
+    }
+
     private function get(string $path, array $query, ?int $event_id = null, bool $tag_by_answer = false): ?array
     {
         $this->stale = false;
@@ -300,6 +313,12 @@ class TrackerApi
         $url = rtrim((string) \XF::options()->ttTrackerUrl, '/')
             . '/plugins/xenforo/forum-api/' . $path
             . ($query ? '?' . http_build_query($query) : '');
+
+        return $this->getUrl($url, $event_id, $tag_by_answer);
+    }
+
+    private function getUrl(string $url, ?int $event_id = null, bool $tag_by_answer = false): ?array
+    {
         $key = hash('sha256', $url);
 
         $cached = $this->cached($key);
