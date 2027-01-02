@@ -5,11 +5,14 @@ namespace ObsidianSlicers\TroopTracker\Service;
 /**
  * Builds one XenForo style per Troop Tracker theme from the tracker's theme colours, as children
  * of the default style, and rebuilds them in place when run again. The styles it made are
- * remembered in the add-on's simple cache, so renaming one on the forum doesn't make a second.
+ * remembered in the data registry, which outlives an uninstall (XenForo deletes the add-on's
+ * simple cache then, but the styles stay), so renaming one or reinstalling doesn't make a second.
  */
 class StyleBuilder
 {
     private const CACHE_KEY = 'trackerStyles';
+
+    private const REGISTRY_KEY = 'ttTrackerStyles';
 
     private const FOLLOW_KEY = 'followTrackerDefault';
 
@@ -18,9 +21,21 @@ class StyleBuilder
      */
     public static function builtStyles(): array
     {
-        $cache = \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker');
+        $built = \XF::registry()->get(self::REGISTRY_KEY);
 
-        return (array) $cache->getValue(self::CACHE_KEY);
+        if (is_array($built)) {
+            return $built;
+        }
+
+        // 1.3.0 kept them in the simple cache
+        $cache = \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker');
+        $built = (array) $cache->getValue(self::CACHE_KEY);
+
+        if ($built) {
+            \XF::registry()->set(self::REGISTRY_KEY, $built);
+        }
+
+        return $built;
     }
 
     /**
@@ -53,7 +68,7 @@ class StyleBuilder
             $this->writeExtraLess($style, $theme['colors']);
         }
 
-        \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::CACHE_KEY, $built);
+        \XF::registry()->set(self::REGISTRY_KEY, $built);
 
         \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::FOLLOW_KEY, $setDefault);
 
@@ -119,12 +134,19 @@ class StyleBuilder
     {
         /** @var \XF\Entity\Style|null $style */
         $style = $style_id ? \XF::em()->find('XF:Style', $style_id) : null;
+        $title = \XF::phrase('tt_troop_tracker_x_style', ['name' => $name])->render('raw');
+
+        // Not remembered (an install from before the registry was used): reuse the style made
+        // for this theme before rather than make a second.
+        if (!$style) {
+            $style = \XF::finder('XF:Style')->where('title', $title)->order('style_id')->fetchOne();
+        }
 
         if (!$style) {
             /** @var \XF\Entity\Style $style */
             $style = \XF::em()->create('XF:Style');
             $style->parent_id = $parent_id;
-            $style->title = \XF::phrase('tt_troop_tracker_x_style', ['name' => $name])->render('raw');
+            $style->title = $title;
             $style->description = \XF::phrase('tt_style_built_from_tracker_theme')->render('raw');
             $style->user_selectable = true;
 

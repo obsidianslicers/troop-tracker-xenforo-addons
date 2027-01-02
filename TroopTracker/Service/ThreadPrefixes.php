@@ -42,11 +42,13 @@ class ThreadPrefixes
             $map = \XF::repository('XF:ForumPrefix');
 
             foreach ($ids as $prefixId) {
+                /** @var \XF\Entity\ThreadPrefix $prefix */
+                $prefix = \XF::em()->find('XF:ThreadPrefix', $prefixId);
                 $current = \XF::db()->fetchAllColumn(
                     'SELECT node_id FROM xf_forum_prefix WHERE prefix_id = ?',
                     $prefixId
                 );
-                $map->updatePrefixAssociations($prefixId, array_values(array_unique(array_merge(
+                $map->updatePrefixAssociations($prefix, array_values(array_unique(array_merge(
                     array_map('intval', $current),
                     $nodeIds
                 ))));
