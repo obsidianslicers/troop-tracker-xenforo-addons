@@ -168,8 +168,8 @@ class StyleBuilder
     /**
      * Text XenForo colours from its own darker shades (inactive tabs, the staff bar, plain
      * buttons, links inside posts) would nearly vanish on a dark tracker theme, so the style's
-     * extra.less sets them from the theme. The styles are the builder's own, so it overwrites
-     * extra.less each time.
+     * extra.less sets them from the theme, below the CSS the style inherits. The styles are the
+     * builder's own, so it rewrites extra.less each time.
      *
      * @param array<string, string> $c
      */
@@ -225,17 +225,45 @@ LESS;
             $template->title = 'extra.less';
         }
 
-        // marked with the master template's version, so XenForo doesn't list it as outdated
-        $master = \XF::finder('XF:Template')
-            ->where(['style_id' => 0, 'type' => 'public', 'title' => 'extra.less'])
-            ->fetchOne();
+        // Built on the extra.less the style would otherwise inherit, so a garrison's own CSS in
+        // the parent style still applies, and marked with its version so XenForo doesn't list
+        // the style's copy as outdated
+        $inherited = $this->inheritedExtraLess($style);
+        $base = $inherited ? trim((string) $inherited->template) : '';
 
-        $template->template = $less;
-        $template->addon_id = $master ? $master->addon_id : 'XF';
-        $template->version_id = $master ? $master->version_id : 0;
-        $template->version_string = $master ? $master->version_string : '';
+        $template->template = $base === '' ? $less : $base . "\n\n" . $less;
+        $template->addon_id = $inherited ? $inherited->addon_id : 'XF';
+        $template->version_id = $inherited ? $inherited->version_id : 0;
+        $template->version_string = $inherited ? $inherited->version_string : '';
         $template->last_edit_date = \XF::$time;
         $template->save();
+    }
+
+    /**
+     * The nearest parent style's extra.less, or the master one.
+     */
+    private function inheritedExtraLess(\XF\Entity\Style $style): ?\XF\Entity\Template
+    {
+        $seen = [];
+        $parentId = (int) $style->parent_id;
+
+        while ($parentId > 0 && !isset($seen[$parentId])) {
+            $seen[$parentId] = true;
+            $template = \XF::finder('XF:Template')
+                ->where(['style_id' => $parentId, 'type' => 'public', 'title' => 'extra.less'])
+                ->fetchOne();
+
+            if ($template) {
+                return $template;
+            }
+
+            $parent = \XF::em()->find('XF:Style', $parentId);
+            $parentId = $parent ? (int) $parent->parent_id : 0;
+        }
+
+        return \XF::finder('XF:Template')
+            ->where(['style_id' => 0, 'type' => 'public', 'title' => 'extra.less'])
+            ->fetchOne();
     }
 
     /**
