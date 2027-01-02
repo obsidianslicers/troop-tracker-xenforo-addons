@@ -52,6 +52,7 @@
   <phrase title="tt_full" version_id="1030070" version_string="1.3.0"><![CDATA[Full]]></phrase>
   <phrase title="tt_guest_of_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guest of {name}]]></phrase>
   <phrase title="tt_guests_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guests: {count}]]></phrase>
+  <phrase title="tt_holiday_preview" version_id="1040070" version_string="1.4.0"><![CDATA[preview, only forum administrators see it]]></phrase>
   <phrase title="tt_location" version_id="1030070" version_string="1.3.0"><![CDATA[Location]]></phrase>
   <phrase title="tt_make_default_style" version_id="1030070" version_string="1.3.0"><![CDATA[Make the tracker's default theme the forum's default style]]></phrase>
   <phrase title="tt_make_default_style_hint" version_id="1030070" version_string="1.3.0"><![CDATA[Guests and members who haven't picked a style see the same look on both sites, and the forum follows if the tracker's default theme changes later (checked hourly). Members who picked their own style keep it.]]></phrase>
@@ -88,7 +89,7 @@
   <phrase title="tt_signed_up_x" version_id="1030070" version_string="1.3.0"><![CDATA[Signed up: {count}]]></phrase>
   <phrase title="tt_spots_left_x" version_id="1030070" version_string="1.3.0"><![CDATA[Spots left: {count}]]></phrase>
   <phrase title="tt_stand_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Stand-by: {count}]]></phrase>
-  <phrase title="tt_style_built_from_tracker_holiday" version_id="1040070" version_string="1.4.0"><![CDATA[Built from a Troop Tracker Galactic Holidays day. Members can't pick it: the forum uses it only on its day.]]></phrase>
+  <phrase title="tt_style_built_from_tracker_holiday" version_id="1040070" version_string="1.4.0"><![CDATA[Built from a Troop Tracker Galactic Holidays day. Used only on its day; members can't pick it.]]></phrase>
   <phrase title="tt_style_built_from_tracker_theme" version_id="1030070" version_string="1.3.0"><![CDATA[Built from a Troop Tracker theme. Use Appearance > Troop Tracker styles to bring it up to date.]]></phrase>
   <phrase title="tt_styles_built_x" version_id="1030070" version_string="1.3.0"><![CDATA[{count} built]]></phrase>
   <phrase title="tt_styles_row_explain" version_id="1030070" version_string="1.3.0"><![CDATA[One forum style for each of the tracker's themes.]]></phrase>

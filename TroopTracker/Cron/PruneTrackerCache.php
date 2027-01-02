@@ -19,6 +19,11 @@ class PruneTrackerCache
         );
 
         \ObsidianSlicers\TroopTracker\Service\StyleBuilder::followTrackerDefault();
-        \ObsidianSlicers\TroopTracker\Service\Holidays::buildStyles();
+
+        try {
+            \ObsidianSlicers\TroopTracker\Service\Holidays::buildStyles();
+        } catch (\Throwable $e) {
+            \XF::logException($e, false, 'Troop Tracker could not build the Galactic Holidays styles: ');
+        }
     }
 }

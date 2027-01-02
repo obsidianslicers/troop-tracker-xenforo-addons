@@ -15,6 +15,9 @@ class Holidays
     /** The cookie (with XenForo's prefix) a member's "Use my own theme" sets, until midnight. */
     public const OFF_COOKIE = 'tt_holiday_off';
 
+    /** Holiday style ids whose templates have been seen compiled. */
+    private const READY_REGISTRY_KEY = 'ttHolidayStylesReady';
+
     /** @var array|null|false false until asked, in this request */
     private static $day = false;
 
@@ -53,7 +56,7 @@ class Holidays
         $key = (string) $holiday['key'];
         $styleId = (int) (StyleBuilder::holidayStyles()[$key]['style_id'] ?? 0);
 
-        if ($styleId && !\XF::em()->find('XF:Style', $styleId)) {
+        if ($styleId && !self::isReady($styleId)) {
             $styleId = 0;
         }
 
@@ -103,6 +106,33 @@ class Holidays
     {
         self::$day = false;
         self::$answer = false;
+    }
+
+    /**
+     * A new style's templates are compiled by XenForo's style rebuild, which can wait for an
+     * admin; a page in a style without them renders blank. So a day's style is used only once
+     * its page template is compiled, which is checked until it is, then remembered.
+     */
+    private static function isReady(int $styleId): bool
+    {
+        $ready = (array) \XF::registry()->get(self::READY_REGISTRY_KEY);
+
+        if (!empty($ready[$styleId])) {
+            return (bool) \XF::em()->find('XF:Style', $styleId);
+        }
+
+        $compiled = (bool) \XF::db()->fetchOne(
+            "SELECT 1 FROM xf_template_compiled
+             WHERE style_id = ? AND type = 'public' AND title = 'PAGE_CONTAINER' LIMIT 1",
+            $styleId
+        );
+
+        if ($compiled) {
+            $ready[$styleId] = true;
+            \XF::registry()->set(self::READY_REGISTRY_KEY, $ready);
+        }
+
+        return $compiled;
     }
 
     private static function answer(): ?array

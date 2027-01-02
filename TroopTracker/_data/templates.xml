@@ -348,7 +348,7 @@ html[data-entrance]:not([data-entrance="waiting"]) .takeover-words
 	max-width: 18ch;
 	text-wrap: balance;
 	color: #fff;
-	font-size: clamp(1.75rem, 6vw, 4rem);
+	font-size: ~"clamp(1.75rem, 6vw, 4rem)";
 	font-weight: 700;
 	line-height: 1.15;
 	letter-spacing: 3px;
@@ -425,7 +425,7 @@ html[data-takeover="fifth"] .ttHolidayBanner
 
 	strong
 	{
-		font-size: clamp(1.25rem, 3vw, 1.75rem);
+		font-size: ~"clamp(1.25rem, 3vw, 1.75rem)";
 		letter-spacing: 2px;
 		text-transform: uppercase;
 	}
@@ -469,7 +469,7 @@ html:not([data-takeover]) .takeover-on
 	</div>
 </xf:if>]]></template>
   <template type="public" title="tt_holidays_controls" version_id="1040070" version_string="1.4.0"><![CDATA[<div class="ttHolidayControls takeover-controls">
-	<span class="ttHolidayControls-name">{$holiday.theme_line}</span>
+	<span class="ttHolidayControls-name">{$holiday.theme_line}<xf:if is="$day.is_preview"> ({{ phrase('tt_holiday_preview') }})</xf:if></span>
 	<button type="button" class="button button--link button--small takeover-on" data-takeover-action="replay">{$texts.replay}</button>
 	<button type="button" class="button button--link button--small takeover-on" aria-pressed="false" data-takeover-action="pause">{$texts.pause}</button>
 	<button type="button" class="button button--link button--small takeover-on" data-takeover-action="off">{$texts.off}</button>

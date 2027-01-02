@@ -123,6 +123,12 @@ class StyleBuilder
 
         \XF::registry()->set(self::HOLIDAY_REGISTRY_KEY, $built);
 
+        // A new style's templates are compiled by a rebuild XenForo leaves for an admin to run;
+        // run it in the background so the day's style is ready (Holidays waits for it).
+        if ($count > 0) {
+            \XF::app()->jobManager()->enqueueUnique('ttHolidayStyleRebuild', 'XF:TemplateRebuild', [], false);
+        }
+
         return $count;
     }
 
