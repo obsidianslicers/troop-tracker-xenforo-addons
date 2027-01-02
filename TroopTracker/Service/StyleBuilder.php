@@ -301,12 +301,6 @@ LESS;
     }
 
     /**
-     * Moves a colour towards white (or black) until it reads at the given contrast on every
-     * background, so a hover colour that is darker than its link can't sink into the page.
-     *
-     * @param array<int, string> $backgrounds
-     */
-    /**
      * A colour that reads at 4.5:1 on each box and on its own 15% tint of it (badges and pills
      * are drawn as the colour on a faint wash of itself).
      *
@@ -322,6 +316,12 @@ LESS;
         return self::legible($color, array_values(array_unique($backgrounds)), '#ffffff');
     }
 
+    /**
+     * Moves a colour towards white (or black) until it reads at the given contrast on every
+     * background, so a hover colour that is darker than its link can't sink into the page.
+     *
+     * @param array<int, string> $backgrounds
+     */
     public static function legible(string $color, array $backgrounds, string $towards, float $min = 4.5): string
     {
         $current = $color;
