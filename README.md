@@ -1,7 +1,7 @@
 # Troop Tracker — XenForo Addon
 
 **Addon ID:** `ObsidianSlicers/TroopTracker`  
-**Version:** 1.3.2  
+**Version:** 1.3.3  
 **Developer:** [Obsidian Slicers](https://github.com/obsidianslicers)  
 **Requires:** XenForo 2.2.0+
 
@@ -85,7 +85,7 @@ ObsidianSlicers/TroopTracker/
 
 ### Option A — Admin Panel (recommended for production)
 
-1. Download the zip (e.g. `ObsidianSlicers-TroopTracker-1.3.2.zip`) from the newest release on the [Releases page](https://github.com/obsidianslicers/troop-tracker-xenforo-addons/releases). Use that zip, not GitHub's "Source code" download: XenForo rejects a plain zip of the repository as "not a valid add-on", because it needs the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`.
+1. Download the zip (e.g. `ObsidianSlicers-TroopTracker-1.3.3.zip`) from the newest release on the [Releases page](https://github.com/obsidianslicers/troop-tracker-xenforo-addons/releases). Use that zip, not GitHub's "Source code" download: XenForo rejects a plain zip of the repository as "not a valid add-on", because it needs the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`.
 2. Log in to **XenForo Admin Panel**.
 3. Go to **Admin > Add-ons > Install/Upgrade from archive**.
 4. Upload the zip and click **Install** or **Upgrade**.
@@ -104,7 +104,7 @@ ObsidianSlicers/TroopTracker/
 
 ### Troop Tracker styles (1.3.0)
 
-**Admin > Troop Tracker > Troop Tracker styles** (also under Appearance) reads the tracker's themes, with their colours, and **Build forum styles** makes one forum style for each (Troop Tracker: Stormtrooper, Clone, ...), or updates them in place. Build again after the tracker's colours change. Tick **Make the tracker's default theme the forum's default style** to keep the forum default in step; an hourly check follows it.
+**Admin > Troop Tracker > Troop Tracker styles** (also under Appearance) reads the tracker's themes, with their colours, and **Build forum styles** makes one forum style for each (Troop Tracker: Stormtrooper, Clone, ...), or updates them in place. Build again after the tracker's colours change. From 1.3.3, upgrading the add-on builds them again too, so colour fixes in a new version (such as 1.3.3's readable phone menu and New posts button) reach the forum without a click; if the tracker can't be reached during the upgrade, the styles stay as they were, the error log says so, and **Build forum styles** finishes the job. Tick **Make the tracker's default theme the forum's default style** to keep the forum default in step; an hourly check follows it.
 
 **Match members' forum styles to their tracker themes** (ticked by default, 1.3.1) runs after the build as a background job. It moves every member linked to the tracker (with a `trackerid`) to the Troop Tracker style of their tracker theme, using the tracker's `forum-api/trooper-themes`. The tracker wins, and nothing is sent back to it. That includes troopers on the tracker's default theme, so members who never picked a theme move to its style (Troop Tracker: Stormtrooper). The page shows how many members the last run moved, how many already matched, and how many weren't found on the tracker. Building again only changes members who have drifted. It needs a tracker with obsidianslicers/trooper-tracker#816.
 
@@ -433,7 +433,7 @@ http://localhost:8888/forum/index.php?api/upgrade-stats/user&user_id=1
 Returns the add-on's version, so Troop Tracker knows which features the forum supports. Needs only the API key: no `XF-Api-User` and no scope.
 
 ```json
-{ "version": "1.3.2", "version_id": 1030270 }
+{ "version": "1.3.3", "version_id": 1030370 }
 ```
 
 ---

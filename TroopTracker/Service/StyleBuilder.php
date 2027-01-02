@@ -167,7 +167,8 @@ class StyleBuilder
 
     /**
      * Text XenForo colours from its own darker shades (inactive tabs, the staff bar, plain
-     * buttons, links inside posts) would nearly vanish on a dark tracker theme, so the style's
+     * buttons, links inside posts, the phone menu) would nearly vanish on a dark tracker theme,
+     * and buttons on the accent colour (New posts) had text the same colour, so the style's
      * extra.less sets them from the theme, below the CSS the style inherits. The styles are the
      * builder's own, so it rewrites extra.less each time.
      *
@@ -217,7 +218,12 @@ class StyleBuilder
 .p-footer a, .p-footer-linkList a, .p-footer-copyright a, .p-footer .button { color: {$text}; }
 .p-footer-copyright, .p-footer-debug { color: fade({$text}, 70%); }
 .node:not(.node--unread) .node-icon i { color: fade({$text}, 55%); }
-.button:not(.button--primary):not(.button--cta), a.button:not(.button--primary):not(.button--cta) { color: {$text}; }
+.button--plain, a.button--plain, .button--link, a.button--link { color: {$text}; }
+.button:not(.button--primary):not(.button--cta):not(.button--plain):not(.button--link), a.button:not(.button--primary):not(.button--cta):not(.button--plain):not(.button--link) { color: {$onPrimary}; }
+.offCanvasMenu--nav .offCanvasMenu-header { background: {$navbar}; color: {$text}; }
+.offCanvasMenu--nav .offCanvasMenu-content { color: fade({$text}, 85%); }
+.offCanvasMenu--nav .offCanvasMenu-linkHolder:hover { color: {$text}; }
+.offCanvasMenu--nav .offCanvasMenu-installBanner { color: {$text}; }
 .bbWrapper a, .bbWrapper a.link { color: {$link}; }
 .block-tabHeader .tabs-tab, .tabs--standalone .tabs-tab { color: fade({$text}, 80%); }
 .block-tabHeader .tabs-tab.is-active, .tabs--standalone .tabs-tab.is-active { color: {$link}; border-color: {$link}; }

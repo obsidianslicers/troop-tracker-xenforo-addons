@@ -65,6 +65,33 @@ class Setup extends AbstractSetup
         // Moves the built styles from the simple cache (1.3.0) to the registry now, so an
         // uninstall before anything reads them doesn't forget them
         \ObsidianSlicers\TroopTracker\Service\StyleBuilder::builtStyles();
+
+        $this->rebuildTrackerStyles();
+    }
+
+    /**
+     * Styles built by an older version keep its colours until they are built again, so an
+     * upgrade rebuilds them, keeping the default-style choice of the last build. When the tracker
+     * can't be reached the styles stay as they were and the admin builds them by hand.
+     */
+    private function rebuildTrackerStyles(): void
+    {
+        $builder = \ObsidianSlicers\TroopTracker\Service\StyleBuilder::class;
+
+        if (!$builder::builtStyles() || !\ObsidianSlicers\TroopTracker\Service\TrackerApi::isConfigured()) {
+            return;
+        }
+
+        $themes = (new \ObsidianSlicers\TroopTracker\Service\TrackerApi())->themes();
+
+        if (!$themes) {
+            \XF::logError('Troop Tracker: the tracker\'s themes could not be read during the upgrade,'
+                . ' so the Troop Tracker styles were not rebuilt. Use Build forum styles.');
+
+            return;
+        }
+
+        (new $builder())->build($themes, $builder::followsTrackerDefault());
     }
 
     public function uninstallStep1(): void
