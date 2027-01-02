@@ -167,7 +167,8 @@ class StyleBuilder
 
     /**
      * Text XenForo colours from its own darker shades (inactive tabs, the staff bar, plain
-     * buttons, links inside posts) would nearly vanish on a dark tracker theme, so the style's
+     * buttons, links inside posts, the phone menu) would nearly vanish on a dark tracker theme,
+     * and plain buttons (New posts) took their fill from the parent style, so the style's
      * extra.less sets them from the theme, below the CSS the style inherits. The styles are the
      * builder's own, so it rewrites extra.less each time.
      *
@@ -203,6 +204,10 @@ class StyleBuilder
         $onPrimary = (self::contrast('#ffffff', $primary) ?? 0) >= (self::contrast('#000000', $primary) ?? 0)
             ? '#ffffff'
             : '#000000';
+        // Plain buttons (New posts) sit on the theme's box colour rather than on a parent style's
+        // colours, which made them dark on dark on one forum and white on white on another
+        $border = $c['border'] ?? '#444444';
+        $buttonHoverBg = self::mix($header, $text, 10);
         // XenForo draws placeholders as the input's text at 40%, too faint on dark boxes
         $inputText = $c['input_color'] ?? $text;
 
@@ -217,7 +222,14 @@ class StyleBuilder
 .p-footer a, .p-footer-linkList a, .p-footer-copyright a, .p-footer .button { color: {$text}; }
 .p-footer-copyright, .p-footer-debug { color: fade({$text}, 70%); }
 .node:not(.node--unread) .node-icon i { color: fade({$text}, 55%); }
-.button:not(.button--primary):not(.button--cta), a.button:not(.button--primary):not(.button--cta) { color: {$text}; }
+.button--plain, a.button--plain, .button--link, a.button--link { color: {$text}; }
+.button:not(.button--primary):not(.button--cta):not(.button--plain):not(.button--link), a.button:not(.button--primary):not(.button--cta):not(.button--plain):not(.button--link) { background: {$header}; color: {$text}; border-color: {$border}; }
+.button:not(.button--primary):not(.button--cta):not(.button--plain):not(.button--link):hover, a.button:not(.button--primary):not(.button--cta):not(.button--plain):not(.button--link):hover { background: {$buttonHoverBg}; color: {$text}; }
+.p-nav .p-nav-inner .p-nav-menuTrigger, .p-nav .p-nav-menuTrigger { color: {$text}; }
+.offCanvasMenu--nav .offCanvasMenu-header { background: {$navbar}; color: {$text}; }
+.offCanvasMenu--nav .offCanvasMenu-content { color: fade({$text}, 85%); }
+.offCanvasMenu--nav .offCanvasMenu-linkHolder:hover { color: {$text}; }
+.offCanvasMenu--nav .offCanvasMenu-installBanner { color: {$text}; }
 .bbWrapper a, .bbWrapper a.link { color: {$link}; }
 .block-tabHeader .tabs-tab, .tabs--standalone .tabs-tab { color: fade({$text}, 80%); }
 .block-tabHeader .tabs-tab.is-active, .tabs--standalone .tabs-tab.is-active { color: {$link}; border-color: {$link}; }
