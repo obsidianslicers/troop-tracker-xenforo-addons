@@ -1,7 +1,7 @@
 # Troop Tracker — XenForo Addon
 
 **Addon ID:** `ObsidianSlicers/TroopTracker`  
-**Version:** 1.3.3  
+**Version:** 1.4.0  
 **Developer:** [Obsidian Slicers](https://github.com/obsidianslicers)  
 **Requires:** XenForo 2.2.0+
 
@@ -55,17 +55,21 @@ ObsidianSlicers/TroopTracker/
 ├── BbCode/EventBox.php                 [TROOPTRACKER=id] live event box
 ├── Cron/PruneTrackerCache.php          Clears old tracker answers hourly
 ├── Job/MatchMemberStyles.php           Moves linked members to their tracker theme's style
+├── Listener/Holidays.php               Forum pages use a Galactic Holidays day's style
 ├── Option/TrackerUrl.php               Checks the Tracker URL option
 ├── Pub/Controller/Thread.php           Loads a thread page's trooper cards in one request
 ├── Service/
 │   ├── EventBox.php                    Renders the event box
+│   ├── Holidays.php                    Which Galactic Holidays day the forum shows, and its style
 │   ├── OldTemplateEdits.php            Finds and removes the old hand-made TKID template edits
 │   ├── Post/EditorService.php          Silent event post rewrites skip the edit history
-│   ├── StyleBuilder.php                Builds one forum style per tracker theme
+│   ├── StyleBuilder.php                Builds one forum style per tracker theme and holiday
 │   ├── StyleSync.php                   Keeps a member's forum style and tracker theme the same
 │   ├── ThreadPrefixes.php              Makes the Open / Full / Cancelled / Completed prefixes
 │   └── TrackerApi.php                  Reads the tracker's forum API, with a 5-minute cache
-├── Template/TrooperCard.php            TKID, name and troops on posts, profiles and tooltips
+├── Template/
+│   ├── Holidays.php                    A holiday's look, background, banner and footer buttons
+│   └── TrooperCard.php                 TKID, name and troops on posts, profiles and tooltips
 ├── Widget/
 │   ├── EventBox.php                    Event box in the thread sidebar
 │   └── UpcomingTroops.php              Next open troops
@@ -74,7 +78,9 @@ ObsidianSlicers/TroopTracker/
     ├── routes.xml                      The 4 API routes and 2 admin routes
     ├── api_scopes.xml                  upgrades:read, usergroups:read, smilie:read
     ├── options.xml                     Settings under Setup > Options > Troop Tracker
-    ├── templates.xml                   Admin pages, event box, widgets, trooper cards
+    ├── templates.xml                   Admin pages, event box, widgets, trooper cards, holidays
+    ├── template_modifications.xml      TKIDs and trooper cards; holiday parts of PAGE_CONTAINER
+    ├── code_event_listeners.xml        Style sync; a holiday's style on forum pages
     ├── phrases.xml                     Every label and message the add-on shows
     └── ...                             Other XenForo exports (cron, widgets, navigation, ...)
 ```
@@ -85,7 +91,7 @@ ObsidianSlicers/TroopTracker/
 
 ### Option A — Admin Panel (recommended for production)
 
-1. Download the zip (e.g. `ObsidianSlicers-TroopTracker-1.3.3.zip`) from the newest release on the [Releases page](https://github.com/obsidianslicers/troop-tracker-xenforo-addons/releases). Use that zip, not GitHub's "Source code" download: XenForo rejects a plain zip of the repository as "not a valid add-on", because it needs the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`.
+1. Download the zip (e.g. `ObsidianSlicers-TroopTracker-1.4.0.zip`) from the newest release on the [Releases page](https://github.com/obsidianslicers/troop-tracker-xenforo-addons/releases). Use that zip, not GitHub's "Source code" download: XenForo rejects a plain zip of the repository as "not a valid add-on", because it needs the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`.
 2. Log in to **XenForo Admin Panel**.
 3. Go to **Admin > Add-ons > Install/Upgrade from archive**.
 4. Upload the zip and click **Install** or **Upgrade**.
@@ -138,6 +144,17 @@ What the forum can show:
 - **Trooper cards** (**Show trooper cards on posts**): adds each member's troop count to their card on posts and their profile. This needs the read key. Minors, troopers who aren't active, and troopers who turned their card off on the tracker never get a count.
 
 Every link opens the tracker through `/go`, so members arrive signed in. Answers from the tracker are kept for 5 minutes in the `xf_tt_tracker_cache` table (30 minutes for a thread with no event), so a busy thread costs the tracker one request, and a slow tracker holds a page up for at most 3 seconds. When a sign-up, cancellation, status change or edit is saved, the tracker clears that one event (`POST api/trooper-api/event-cache`), so the box shows it on the next page view; if that call fails, the 5 minutes still apply. While the tracker can't be reached, the box shows the last answer it got, with a warning. An hourly cron entry removes answers that expired over a week ago.
+
+### Galactic Holidays (1.4.0)
+
+When Troop Tracker's **Galactic Holidays** plugin (1.1.0 or newer) takes over the tracker for a day (April Fools' Day, 501st Day, May the Fourth, Revenge of the Fifth, the 50th anniversary, Life Day), the forum follows, so the two still look like one site:
+
+- **Colours:** the forum switches to that day's style, **Troop Tracker holiday: May the Fourth** and so on. These are hidden styles (members can't pick them) built like the Troop Tracker styles, from colours the tracker sends. They are built by themselves: on upgrade, on **Build forum styles**, and by the hourly cron entry when the tracker's colours change. The 50th anniversary keeps each member's own style.
+- **Background and entrance:** the same moving background and once-a-day entrance as the tracker, drawn by the tracker's own script (loaded from the tracker), with **Skip**, and Revenge of the Fifth's banner at the top of the page.
+- **Way out:** the footer has **Replay the entrance**, **Pause the background** and **Use my own theme**, which puts the member's own style back until midnight (a `xf_tt_holiday_off` cookie; **Turn it back on** undoes it). With "reduce motion" on, there is no entrance and the background stands still.
+- **Left out:** April Fools' swapped words and joke away missions stay on the tracker, so nobody's posts or real event threads change.
+
+The tracker decides everything else: which days are switched on, their dates, and previews (**Command Staff > Plugins > Galactic Holidays**). A day a System Owner previews there shows to forum administrators. Days start and end at midnight in the tracker's time zone; the forum asks the tracker at most every 5 minutes, so a day can start or end up to 5 minutes late. It needs only the **Tracker URL**. Turn it off for the forum with **Galactic Holidays** under **Admin > Troop Tracker**. A forum whose tracker doesn't have the plugin switched on sees no change.
 
 ### Option B — CLI (recommended for development)
 
@@ -433,7 +450,7 @@ http://localhost:8888/forum/index.php?api/upgrade-stats/user&user_id=1
 Returns the add-on's version, so Troop Tracker knows which features the forum supports. Needs only the API key: no `XF-Api-User` and no scope.
 
 ```json
-{ "version": "1.3.3", "version_id": 1030370 }
+{ "version": "1.4.0", "version_id": 1040070 }
 ```
 
 ---

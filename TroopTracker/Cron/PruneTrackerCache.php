@@ -4,8 +4,9 @@ namespace ObsidianSlicers\TroopTracker\Cron;
 
 /**
  * Hourly: drops Troop Tracker answers that expired over a week ago from xf_tt_tracker_cache (the
- * rest stay, to show while the tracker can't be reached), and keeps the forum's
- * default style in step with the tracker's default theme when an admin asked for that.
+ * rest stay, to show while the tracker can't be reached), keeps the forum's default style in
+ * step with the tracker's default theme when an admin asked for that, and builds the Galactic
+ * Holidays styles whose colours changed on the tracker.
  */
 class PruneTrackerCache
 {
@@ -18,5 +19,6 @@ class PruneTrackerCache
         );
 
         \ObsidianSlicers\TroopTracker\Service\StyleBuilder::followTrackerDefault();
+        \ObsidianSlicers\TroopTracker\Service\Holidays::buildStyles();
     }
 }

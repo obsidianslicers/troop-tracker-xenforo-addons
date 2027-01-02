@@ -16,6 +16,8 @@ class StyleBuilder
 
     private const FOLLOW_KEY = 'followTrackerDefault';
 
+    private const HOLIDAY_REGISTRY_KEY = 'ttHolidayStyles';
+
     /**
      * @return array<string, int> theme key => style id
      */
@@ -45,13 +47,7 @@ class StyleBuilder
     public function build(array $themes, bool $setDefault = false): array
     {
         $built = self::builtStyles();
-        $parent_id = (int) \XF::options()->defaultStyleId ?: 1;
-
-        // Once one of our styles is the default, keep new ones under the style it came from
-        if (in_array($parent_id, $built, true)) {
-            $own = \XF::em()->find('XF:Style', $parent_id);
-            $parent_id = $own ? (int) $own->parent_id : 1;
-        }
+        $parent_id = $this->parentStyleId();
 
         foreach ($themes as $theme) {
             $key = (string) ($theme['key'] ?? '');
@@ -60,12 +56,10 @@ class StyleBuilder
                 continue;
             }
 
-            $style = $this->styleFor($built[$key] ?? null, $parent_id, (string) $theme['name']);
+            $title = \XF::phrase('tt_troop_tracker_x_style', ['name' => (string) $theme['name']])->render('raw');
+            $style = $this->styleFor($built[$key] ?? null, $parent_id, $title, true);
             $built[$key] = $style->style_id;
-
-            $repo = \XF::repository('XF:StyleProperty');
-            $repo->updatePropertyValues($style, $this->withVariations($style, $this->properties($theme['colors'])));
-            $this->writeExtraLess($style, $theme['colors']);
+            $this->paint($style, $theme['colors']);
         }
 
         \XF::registry()->set(self::REGISTRY_KEY, $built);
@@ -77,6 +71,89 @@ class StyleBuilder
         }
 
         return $built;
+    }
+
+    /**
+     * @return array<string, array{style_id: int, hash: string}> holiday key => its style
+     */
+    public static function holidayStyles(): array
+    {
+        $built = \XF::registry()->get(self::HOLIDAY_REGISTRY_KEY);
+
+        return is_array($built) ? $built : [];
+    }
+
+    /**
+     * One hidden style per Galactic Holidays day that has colours, built like the theme styles.
+     * Members can't pick them: the forum switches to one only on its day (Service\Holidays). A
+     * day whose colours haven't changed since its last build is left alone, so this can run
+     * every hour.
+     *
+     * @param array<int, array> $holidays the tracker's holidays, each {key, name, colors}
+     * @return int how many styles were built
+     */
+    public function buildHolidays(array $holidays): int
+    {
+        $built = self::holidayStyles();
+        $parent_id = $this->parentStyleId();
+        $count = 0;
+
+        foreach ($holidays as $holiday) {
+            $key = (string) ($holiday['key'] ?? '');
+            $colors = (array) ($holiday['colors'] ?? []);
+
+            if ($key === '' || !$colors) {
+                continue;
+            }
+
+            $hash = hash('sha256', json_encode([$colors, $holiday['name'] ?? '']));
+            $known = $built[$key] ?? null;
+
+            if ($known && $known['hash'] === $hash && \XF::em()->find('XF:Style', $known['style_id'])) {
+                continue;
+            }
+
+            $title = \XF::phrase('tt_troop_tracker_holiday_x_style', ['name' => (string) ($holiday['name'] ?? $key)])
+                ->render('raw');
+            $style = $this->styleFor($known['style_id'] ?? null, $parent_id, $title, false);
+            $this->paint($style, $colors);
+            $built[$key] = ['style_id' => (int) $style->style_id, 'hash' => $hash];
+            $count++;
+        }
+
+        \XF::registry()->set(self::HOLIDAY_REGISTRY_KEY, $built);
+
+        return $count;
+    }
+
+    /**
+     * New styles go under the forum's default style, or under the style one of ours came from
+     * once one of ours is the default.
+     */
+    private function parentStyleId(): int
+    {
+        $parent_id = (int) \XF::options()->defaultStyleId ?: 1;
+        $ours = array_merge(
+            array_values(self::builtStyles()),
+            array_column(self::holidayStyles(), 'style_id')
+        );
+
+        if (in_array($parent_id, array_map('intval', $ours), true)) {
+            $own = \XF::em()->find('XF:Style', $parent_id);
+            $parent_id = $own ? (int) $own->parent_id : 1;
+        }
+
+        return $parent_id ?: 1;
+    }
+
+    /**
+     * @param array<string, string> $colors
+     */
+    private function paint(\XF\Entity\Style $style, array $colors): void
+    {
+        $repo = \XF::repository('XF:StyleProperty');
+        $repo->updatePropertyValues($style, $this->withVariations($style, $this->properties($colors)));
+        $this->writeExtraLess($style, $colors);
     }
 
     /**
@@ -130,11 +207,10 @@ class StyleBuilder
         }
     }
 
-    private function styleFor(?int $style_id, int $parent_id, string $name): \XF\Entity\Style
+    private function styleFor(?int $style_id, int $parent_id, string $title, bool $selectable): \XF\Entity\Style
     {
         /** @var \XF\Entity\Style|null $style */
         $style = $style_id ? \XF::em()->find('XF:Style', $style_id) : null;
-        $title = \XF::phrase('tt_troop_tracker_x_style', ['name' => $name])->render('raw');
 
         // Not remembered (an install from before the registry was used): reuse the style made
         // for this theme before rather than make a second.
@@ -147,8 +223,10 @@ class StyleBuilder
             $style = \XF::em()->create('XF:Style');
             $style->parent_id = $parent_id;
             $style->title = $title;
-            $style->description = \XF::phrase('tt_style_built_from_tracker_theme')->render('raw');
-            $style->user_selectable = true;
+            $style->description = \XF::phrase(
+                $selectable ? 'tt_style_built_from_tracker_theme' : 'tt_style_built_from_tracker_holiday'
+            )->render('raw');
+            $style->user_selectable = $selectable;
 
             // One look per tracker theme: no light/dark switch inside the style.
             if ($style->isValidColumn('enable_variations')) {

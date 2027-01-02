@@ -283,6 +283,266 @@
 		</xf:if>
 	</div>
 </div>]]></template>
+  <template type="public" title="tt_holidays.less" version_id="1040070" version_string="1.4.0"><![CDATA[// Galactic Holidays on the forum: the tracker's canvases and entrance, laid over XenForo's page.
+// html[data-takeover] is set while a day's look is on, and html[data-entrance] while it arrives.
+
+.takeover-layer
+{
+	display: none;
+}
+
+html[data-takeover] .takeover-backdrop,
+html[data-entrance] .takeover-stage
+{
+	display: block;
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+html[data-takeover] .takeover-backdrop
+{
+	z-index: -1;
+	pointer-events: none;
+}
+
+// the moving background shows around the forum's boxes
+html[data-takeover] .p-pageWrapper
+{
+	background: transparent;
+}
+
+// takes the click that skips the entrance, so it can't reach a link under it
+html[data-entrance] .takeover-stage
+{
+	z-index: 2000;
+}
+
+html[data-entrance]:not([data-entrance="waiting"]) .takeover-words
+{
+	display: flex;
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 2001;
+	pointer-events: none;
+}
+
+.takeover-words
+{
+	align-items: center;
+	justify-content: center;
+	padding: 1.5rem;
+	opacity: 0;
+	text-align: center;
+}
+
+.takeover-words span
+{
+	max-width: 18ch;
+	text-wrap: balance;
+	color: #fff;
+	font-size: clamp(1.75rem, 6vw, 4rem);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: 3px;
+	text-transform: uppercase;
+	text-shadow: 0 0 24px #000, 0 0 6px #000;
+}
+
+html[data-takeover="legion"] .takeover-words
+{
+	align-items: flex-end;
+	padding-bottom: 14vh;
+}
+
+html[data-takeover="life_day"] .takeover-words
+{
+	align-items: flex-end;
+	padding-bottom: 8vh;
+}
+
+html[data-entrance]:not([data-entrance="waiting"]) .takeover-skip
+{
+	display: block;
+	position: fixed;
+	right: 1rem;
+	bottom: 1rem;
+	z-index: 2002;
+}
+
+// the page waits out of sight, then fades in; the Fifth's entrance plays over the page
+html[data-takeover]:not([data-takeover="fifth"])[data-entrance="waiting"],
+html[data-takeover]:not([data-takeover="fifth"])[data-entrance="playing"]
+{
+	overflow: hidden;
+
+	body > :not(.takeover-layer)
+	{
+		opacity: 0;
+	}
+}
+
+html[data-takeover][data-entrance="arriving"] body > :not(.takeover-layer)
+{
+	transition: opacity 0.7s;
+}
+
+// until it is seized, the page breaks up like a hijacked signal
+html[data-entrance="playing"]:not([data-takeover])
+{
+	overflow-x: clip;
+
+	body > :not(.takeover-layer)
+	{
+		transform: translateX(var(--takeover-shift, 0)) skewX(var(--takeover-skew, 0));
+		filter: brightness(var(--takeover-dim, 1));
+	}
+}
+
+.ttHolidayBanner
+{
+	display: none;
+}
+
+html[data-takeover="fifth"] .ttHolidayBanner
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem 1.25rem;
+	padding: 1rem 1.25rem;
+	background: #c4140f;
+	color: #fff;
+	text-align: center;
+
+	strong
+	{
+		font-size: clamp(1.25rem, 3vw, 1.75rem);
+		letter-spacing: 2px;
+		text-transform: uppercase;
+	}
+}
+
+.ttHolidayControls
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0 0.5rem;
+	padding: 0.5rem 10px;
+	border-top: 1px solid fade(@xf-textColor, 20%);
+	font-size: @xf-fontSizeSmaller;
+}
+
+html[data-takeover] .takeover-off,
+html:not([data-takeover]) .takeover-on
+{
+	display: none;
+}
+
+.ttHolidayControls [aria-pressed="true"]
+{
+	text-decoration: line-through;
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+	html[data-takeover] [data-takeover-action="pause"],
+	html[data-takeover] [data-takeover-action="replay"]
+	{
+		display: none;
+	}
+}]]></template>
+  <template type="public" title="tt_holidays_banner" version_id="1040070" version_string="1.4.0"><![CDATA[<xf:if is="$holiday.banner">
+	<div class="ttHolidayBanner" role="status">
+		<strong>{$holiday.banner.title}</strong>
+		<span>{$holiday.banner.text}</span>
+	</div>
+</xf:if>]]></template>
+  <template type="public" title="tt_holidays_controls" version_id="1040070" version_string="1.4.0"><![CDATA[<div class="ttHolidayControls takeover-controls">
+	<span class="ttHolidayControls-name">{$holiday.theme_line}</span>
+	<button type="button" class="button button--link button--small takeover-on" data-takeover-action="replay">{$texts.replay}</button>
+	<button type="button" class="button button--link button--small takeover-on" aria-pressed="false" data-takeover-action="pause">{$texts.pause}</button>
+	<button type="button" class="button button--link button--small takeover-on" data-takeover-action="off">{$texts.off}</button>
+	<button type="button" class="button button--link button--small takeover-off" data-takeover-action="on">{$texts.on}</button>
+</div>]]></template>
+  <template type="public" title="tt_holidays_head" version_id="1040070" version_string="1.4.0"><![CDATA[<link rel="stylesheet" href="{{ css_url(['public:tt_holidays.less']) }}" />
+<script>
+	// Runs before the page is painted (as on the tracker), so the entrance can hold the page
+	// back; the timer lets go of it if the script never arrives.
+	(function (root, c) {
+		var read = function (key) {
+			try { return localStorage.getItem(key); } catch (error) { return null; }
+		};
+
+		root.dataset.takeoverDay = c.day;
+		root.dataset.takeoverDate = c.date;
+
+		if (c.endsAt) root.dataset.takeoverEndsAt = c.endsAt;
+		if (c.isOff) return;
+
+		var seen = read('tracker-takeover-seen') === c.date + c.day;
+		var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		if (seen || still) {
+			root.dataset.takeover = c.day;
+			return;
+		}
+
+		root.dataset.entrance = 'waiting';
+		if (!c.entersOverPage) root.dataset.takeover = c.day;
+
+		setTimeout(function () {
+			if (root.dataset.entrance !== 'waiting') return;
+			root.dataset.takeover = c.day;
+			delete root.dataset.entrance;
+		}, 8000);
+	})(document.documentElement, {$configJson|raw});
+</script>
+<xf:if is="$day.script">
+	<script type="module" src="{$day.script}"></script>
+</xf:if>]]></template>
+  <template type="public" title="tt_holidays_stage" version_id="1040070" version_string="1.4.0"><![CDATA[<canvas class="takeover-layer takeover-backdrop" aria-hidden="true"></canvas>
+<canvas class="takeover-layer takeover-stage" aria-hidden="true"></canvas>
+<div class="takeover-layer takeover-words" aria-hidden="true"><span>{$holiday.greeting}</span></div>
+<button type="button" class="takeover-layer takeover-skip button" data-takeover-action="skip">{$texts.skip}</button>
+<script>
+	// "Use my own theme" on the forum also puts the member's own style back, which the server
+	// picks, so it is kept in a cookie until midnight and the page reloads.
+	(function (c) {
+		var remember = function (on) {
+			var name = c.cookie;
+			var until = c.endsAt ? new Date(c.endsAt) : new Date(Date.now() + 86400000);
+
+			if (window.XF && XF.Cookie) {
+				on ? XF.Cookie.set(name, c.date + c.day, until) : XF.Cookie.remove(name);
+			} else {
+				var prefix = document.documentElement.getAttribute('data-cookie-prefix') || 'xf_';
+				document.cookie = prefix + name + '=' + (on ? c.date + c.day : '') + '; path=/; expires='
+					+ (on ? until : new Date(0)).toUTCString() + '; SameSite=Lax';
+			}
+		};
+
+		document.addEventListener('click', function (event) {
+			var button = event.target.closest ? event.target.closest('[data-takeover-action]') : null;
+			var action = button ? button.getAttribute('data-takeover-action') : null;
+
+			if (action !== 'off' && action !== 'on') return;
+
+			remember(action === 'off');
+			if (c.hasStyle) window.location.reload();
+		});
+	})({$configJson|raw});
+</script>]]></template>
   <template type="public" title="tt_tracker.less" version_id="1030070" version_string="1.3.0"><![CDATA[.ttEventBox
 {
 	margin: @xf-paddingLarge 0;
