@@ -689,10 +689,38 @@ In this repository's **Settings > Secrets and variables > Actions**:
 | Variable | `FORUM_DIR` | The XenForo folder on the server (the one with `cmd.php`) |
 | Variable | `ADDON_CLONE_DIR` | A folder of its own, outside the website, that each deploy uploads to and empties first, e.g. `/home/admin/troop-tracker-xenforo-addons` |
 | Variable | `FORUM_PHP` | Optional: the PHP binary to use, when it isn't `php` |
-| Variable | `FORUM_WEB_USER` | Optional: the web server's user (e.g. `www-data`) to run XenForo's commands as. Leave it out and the deploy uses the owner of any cache file it can't write |
 
 If the forum is on the same server as Troop Tracker, the secrets are the same values as Troop Tracker's `LIGHTSAIL_HOST`, `LIGHTSAIL_USER` and `LIGHTSAIL_SSH_KEY`.
 
 The SSH user needs PHP, `tar`, and write access to `src/addons/ObsidianSlicers/` and `internal_data/` in the forum folder.
 
-XenForo rewrites its compiled templates in `internal_data/code_cache` on every install, upgrade and rebuild, and the ones the forum compiled itself belong to the web server's user. So when the SSH user can't write them, the deploy runs XenForo's commands as their owner with `sudo -n -u <owner>`, which needs passwordless sudo to that user (`admin ALL=(www-data) NOPASSWD: ALL` in `/etc/sudoers.d/`, for example). Without it, the deploy stops before changing anything and says so. Other garrisons' forks skip the workflow.
+#### When the forum's files belong to the web server's user
+
+XenForo rewrites its compiled templates in `internal_data/code_cache` on every install, upgrade and rebuild, and the ones the forum compiled itself belong to the web server's user (usually `www-data`). If the SSH user can't write them, install the **runner** once, as root, from the uploaded copy (`ADDON_CLONE_DIR`):
+
+```bash
+sudo bash /home/admin/troop-tracker-xenforo-addons/deploy/install-runner.sh \
+    --forum-dir /var/www/html/boards --deploy-user admin
+# add --web-user www-data if it can't tell, and --php /usr/bin/php8.3 for another PHP
+```
+
+It installs:
+
+- `/usr/local/sbin/troop-tracker-xf`, a copy of `deploy/xf-runner.sh`, owned by root so the deploy user can't change it.
+- `/etc/troop-tracker-xf.conf`, owned by root, with the forum folder, the web user and the PHP binary. The runner takes nothing else from the deploy.
+- `/etc/sudoers.d/troop-tracker-xf`, which lets the deploy user run only that script, only as the web user, and only as one of:
+  - `preflight`
+  - `state`
+  - `install`, `upgrade` or `rebuild` of `ObsidianSlicers/TroopTracker`
+
+  No shell, no other command and no other add-on.
+
+Run it again after changing the forum folder, the web user or PHP, or when `deploy/xf-runner.sh` changes. It ends with the runner's permission check.
+
+Every deploy starts with a permissions preflight and stops with "Nothing was changed" if anything is wrong:
+
+- The SSH user can replace the add-on folder and its staging folder.
+- Without the runner, it can write XenForo's cache. If it can't, the preflight names the runner command to run.
+- With the runner, the rule works, the runner is set up for this forum, and the web user can write `internal_data` and `data` and read the add-on.
+
+Other garrisons' forks skip the workflow.

@@ -16,15 +16,6 @@ fail() {
     exit 1
 }
 
-# Runs a command as XF_USER when it is set, otherwise as this user.
-run_as_xf() {
-    if [ -n "${XF_USER:-}" ]; then
-        sudo -n -u "$XF_USER" "$@"
-    else
-        "$@"
-    fi
-}
-
 [ -n "$FORUM_DIR" ] || fail "Usage: deploy/deploy.sh <forum dir>"
 [ -n "$PHP" ] || fail "PHP isn't installed or isn't on the PATH."
 [ -f "$FORUM_DIR/cmd.php" ] && [ -f "$FORUM_DIR/src/XF.php" ] \
@@ -49,33 +40,63 @@ while IFS= read -r -d '' file; do
     "$PHP" -l "$file" >/dev/null || fail "PHP syntax error in ${file#"$REPO_DIR"/}"
 done < <(find "$SOURCE_DIR" -name '*.php' -not -path '*/_output/*' -print0)
 
-# XenForo compiles templates into internal_data/code_cache. Files the forum compiled itself
-# belong to the web server's user, and a rebuild or upgrade has to overwrite them, so XenForo's
-# commands run as that user. FORUM_WEB_USER names it; otherwise it's the owner of the first
-# cache file this user can't write.
-CACHE_DIR="$FORUM_DIR/internal_data/code_cache"
-XF_USER="${FORUM_WEB_USER:-}"
-if [ -z "$XF_USER" ] && [ -d "$CACHE_DIR" ]; then
-    BLOCKED="$(find "$CACHE_DIR" ! -writable -print -quit)"
-    if [ -n "$BLOCKED" ]; then
-        XF_USER="$(stat -c %U "$BLOCKED")"
+# Permissions preflight: everything the deploy will need is checked before anything changes.
+# XenForo rewrites its compiled templates in internal_data/code_cache on every install, upgrade
+# and rebuild, and the ones the forum compiled itself belong to the web server's user. When this
+# user can't write them, XenForo's commands go through the runner (deploy/install-runner.sh),
+# which root installs and which only runs the add-on's own commands as the web user.
+RUNNER="/usr/local/sbin/troop-tracker-xf"
+RUNNER_CONF="/etc/troop-tracker-xf.conf"
+WEB_USER=""
+echo "🔐 Checking permissions..."
+
+can_write_tree() {
+    [ ! -e "$1" ] || [ -z "$(find "$1" -type d ! -writable -print -quit 2>/dev/null)" ]
+}
+nearest_dir() {
+    local dir="$1"
+    while [ ! -d "$dir" ]; do dir="$(dirname "$dir")"; done
+    echo "$dir"
+}
+for dir in "$VENDOR_DIR" "$STAGE_DIR"; do
+    [ -w "$(nearest_dir "$dir")" ] || fail "$(id -un) can't write $(nearest_dir "$dir")," \
+        "where the deploy puts the add-on's files. Nothing was changed."
+done
+can_write_tree "$LIVE_DIR" && can_write_tree "$STAGE_DIR" \
+    || fail "$(id -un) can't replace the add-on folder $LIVE_DIR (or $STAGE_DIR);" \
+        "give it back to $(id -un). Nothing was changed."
+
+if [ -x "$RUNNER" ] && [ -f "$RUNNER_CONF" ]; then
+    WEB_USER="$(sed -n 's/^WEB_USER=//p' "$RUNNER_CONF")"
+    RUNNER_FORUM="$(sed -n 's/^FORUM_DIR=//p' "$RUNNER_CONF")"
+    [ "$RUNNER_FORUM" = "$FORUM_DIR" ] || fail "The runner is set up for $RUNNER_FORUM," \
+        "not $FORUM_DIR. Run deploy/install-runner.sh again. Nothing was changed."
+    sudo -n -u "$WEB_USER" "$RUNNER" preflight \
+        || fail "The runner's check as $WEB_USER failed (see above). If sudo asked for a" \
+            "password, run deploy/install-runner.sh again. Nothing was changed."
+else
+    CACHE_DIR="$FORUM_DIR/internal_data/code_cache"
+    BLOCKED=""
+    if [ -d "$CACHE_DIR" ]; then
+        BLOCKED="$(find "$CACHE_DIR" ! -writable -print -quit 2>/dev/null || true)"
     fi
+    [ -z "$BLOCKED" ] || fail "$(id -un) can't write $BLOCKED, which XenForo rewrites," \
+        "and it belongs to $(stat -c %U "$BLOCKED"). Install the runner once, as root:" \
+        "sudo bash $REPO_DIR/deploy/install-runner.sh --forum-dir $FORUM_DIR --deploy-user $(id -un)." \
+        "Nothing was changed."
+    echo "✅ $(id -un) can run XenForo's add-on commands itself."
 fi
-if [ "$XF_USER" = "$(id -un)" ]; then
-    XF_USER=""
-fi
-if [ -n "$XF_USER" ]; then
-    sudo -n -u "$XF_USER" true 2>/dev/null \
-        || fail "XenForo's cache files belong to $XF_USER, and $(id -un) can't run commands as" \
-            "$XF_USER with sudo. Allow it (sudo without a password), or make" \
-            "$CACHE_DIR writable by $(id -un). Nothing was changed."
-    echo "👤 Running XenForo's commands as $XF_USER, who owns its cache files."
-fi
-if [ -d "$CACHE_DIR" ]; then
-    BLOCKED="$(run_as_xf find "$CACHE_DIR" ! -writable -print -quit)"
-    [ -z "$BLOCKED" ] || fail "${XF_USER:-$(id -un)} can't write $BLOCKED, which XenForo" \
-        "rewrites when it rebuilds the add-on. Fix its owner or permissions. Nothing was changed."
-fi
+
+# XenForo's add-on commands, through the runner when there is one.
+xf() {
+    if [ -n "$WEB_USER" ]; then
+        sudo -n -u "$WEB_USER" "$RUNNER" "$1"
+    elif [ "$1" = state ]; then
+        "$PHP" "$REPO_DIR/deploy/addon-state.php" "$FORUM_DIR" "$ADDON_ID"
+    else
+        (cd "$FORUM_DIR" && "$PHP" cmd.php "xf:addon-$1" "$ADDON_ID" --no-interaction)
+    fi
+}
 
 echo "📦 Copying the add-on into $LIVE_DIR"
 mkdir -p "$VENDOR_DIR" "$STAGE_DIR"
@@ -98,14 +119,13 @@ restore_files() {
     fi
 }
 
-if ! ACTION="$("$PHP" "$REPO_DIR/deploy/addon-state.php" "$FORUM_DIR" "$ADDON_ID")"; then
+if ! ACTION="$(xf state)"; then
     restore_files
     fail "Couldn't work out whether to install or upgrade the add-on. Nothing was changed."
 fi
 
-echo "⚙️ Running xf:addon-$ACTION"
-cd "$FORUM_DIR"
-if ! run_as_xf "$PHP" cmd.php "xf:addon-$ACTION" "$ADDON_ID" --no-interaction; then
+echo "⚙️ Running xf:addon-$ACTION${WEB_USER:+ as $WEB_USER}"
+if ! xf "$ACTION"; then
     if [ "$ACTION" = "rebuild" ]; then
         # A rebuild changes nothing that the old files can't read, so going back is safe.
         restore_files
@@ -113,7 +133,7 @@ if ! run_as_xf "$PHP" cmd.php "xf:addon-$ACTION" "$ADDON_ID" --no-interaction; t
     fi
     # A half-run install or upgrade can only be finished with the new files.
     fail "xf:addon-$ACTION failed. The new files are in place; finish it in the forum's" \
-        "Admin > Add-ons, or run: php cmd.php xf:addon-$ACTION $ADDON_ID"
+        "Admin > Add-ons (Rebuild or Upgrade from its menu)."
 fi
 
 rm -rf "$OLD_DIR"

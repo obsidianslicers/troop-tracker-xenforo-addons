@@ -51,12 +51,11 @@ jobs:
           ADDON_CLONE_DIR: ${{ vars.ADDON_CLONE_DIR }}
           FORUM_DIR: ${{ vars.FORUM_DIR }}
           FORUM_PHP: ${{ vars.FORUM_PHP }}
-          FORUM_WEB_USER: ${{ vars.FORUM_WEB_USER }}
         with:
           host: ${{ secrets.FORUM_HOST }}
           username: ${{ secrets.FORUM_USER }}
           key: ${{ secrets.FORUM_SSH_KEY }}
-          envs: ADDON_CLONE_DIR,FORUM_DIR,FORUM_PHP,FORUM_WEB_USER
+          envs: ADDON_CLONE_DIR,FORUM_DIR,FORUM_PHP
           command_timeout: 10m
           script: |
             set -euo pipefail
