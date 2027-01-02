@@ -16,6 +16,15 @@ fail() {
     exit 1
 }
 
+# Runs a command as XF_USER when it is set, otherwise as this user.
+run_as_xf() {
+    if [ -n "${XF_USER:-}" ]; then
+        sudo -n -u "$XF_USER" "$@"
+    else
+        "$@"
+    fi
+}
+
 [ -n "$FORUM_DIR" ] || fail "Usage: deploy/deploy.sh <forum dir>"
 [ -n "$PHP" ] || fail "PHP isn't installed or isn't on the PATH."
 [ -f "$FORUM_DIR/cmd.php" ] && [ -f "$FORUM_DIR/src/XF.php" ] \
@@ -39,6 +48,34 @@ echo "🔎 Checking the add-on before it goes live..."
 while IFS= read -r -d '' file; do
     "$PHP" -l "$file" >/dev/null || fail "PHP syntax error in ${file#"$REPO_DIR"/}"
 done < <(find "$SOURCE_DIR" -name '*.php' -not -path '*/_output/*' -print0)
+
+# XenForo compiles templates into internal_data/code_cache. Files the forum compiled itself
+# belong to the web server's user, and a rebuild or upgrade has to overwrite them, so XenForo's
+# commands run as that user. FORUM_WEB_USER names it; otherwise it's the owner of the first
+# cache file this user can't write.
+CACHE_DIR="$FORUM_DIR/internal_data/code_cache"
+XF_USER="${FORUM_WEB_USER:-}"
+if [ -z "$XF_USER" ] && [ -d "$CACHE_DIR" ]; then
+    BLOCKED="$(find "$CACHE_DIR" ! -writable -print -quit)"
+    if [ -n "$BLOCKED" ]; then
+        XF_USER="$(stat -c %U "$BLOCKED")"
+    fi
+fi
+if [ "$XF_USER" = "$(id -un)" ]; then
+    XF_USER=""
+fi
+if [ -n "$XF_USER" ]; then
+    sudo -n -u "$XF_USER" true 2>/dev/null \
+        || fail "XenForo's cache files belong to $XF_USER, and $(id -un) can't run commands as" \
+            "$XF_USER with sudo. Allow it (sudo without a password), or make" \
+            "$CACHE_DIR writable by $(id -un). Nothing was changed."
+    echo "👤 Running XenForo's commands as $XF_USER, who owns its cache files."
+fi
+if [ -d "$CACHE_DIR" ]; then
+    BLOCKED="$(run_as_xf find "$CACHE_DIR" ! -writable -print -quit)"
+    [ -z "$BLOCKED" ] || fail "${XF_USER:-$(id -un)} can't write $BLOCKED, which XenForo" \
+        "rewrites when it rebuilds the add-on. Fix its owner or permissions. Nothing was changed."
+fi
 
 echo "📦 Copying the add-on into $LIVE_DIR"
 mkdir -p "$VENDOR_DIR" "$STAGE_DIR"
@@ -68,7 +105,7 @@ fi
 
 echo "⚙️ Running xf:addon-$ACTION"
 cd "$FORUM_DIR"
-if ! "$PHP" cmd.php "xf:addon-$ACTION" "$ADDON_ID" --no-interaction; then
+if ! run_as_xf "$PHP" cmd.php "xf:addon-$ACTION" "$ADDON_ID" --no-interaction; then
     if [ "$ACTION" = "rebuild" ]; then
         # A rebuild changes nothing that the old files can't read, so going back is safe.
         restore_files
