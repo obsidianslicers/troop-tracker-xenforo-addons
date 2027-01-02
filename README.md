@@ -35,6 +35,7 @@ ObsidianSlicers/TroopTracker/
 │   ├── TrooperApi.php                  GET    /api/trooper-api/version
 │   │                                   POST   /api/trooper-api/event-cache
 │   │                                   POST   /api/trooper-api/trooper-style
+│   │                                   POST   /api/trooper-api/thread-prefixes
 │   │                                   GET    /api/trooper-api/block-user
 │   │                                   GET    /api/trooper-api/report-post
 │   │                                   POST   /api/trooper-api/watch-thread
@@ -430,6 +431,10 @@ Troop Tracker calls this after it saves a change to an event. It needs a **super
 ```json
 { "success": true, "cleared": 3 }
 ```
+
+### POST `api/trooper-api/thread-prefixes`
+
+Troop Tracker calls this (1.3.1) so a forum needs no thread prefix setup. It needs a **super user** API key and `node_ids[]`, the forums the tracker posts event threads in. The add-on makes **Open**, **Full**, **Cancelled** and **Completed** prefixes the first time, allows them in those forums (keeping any other forums they're allowed in), and answers `{"success": true, "prefixes": {"open": 1, "full": 2, "cancelled": 3, "completed": 4}}`. Renaming or recolouring them on the forum is kept; a deleted one is made again. Prefix IDs set in the tracker's XenForo plugin settings win over these.
 
 ### POST `api/trooper-api/trooper-style`
 
