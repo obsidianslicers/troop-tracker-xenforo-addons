@@ -9,9 +9,9 @@ use XF\Job\JobResult;
 
 /**
  * Started by Build: moves each member linked to the tracker to the Troop Tracker style of their
- * tracker theme, so both sites start matched. The tracker wins. Members on the tracker's default
- * theme are left on their forum style unless the admin asked to include them. The style is set
- * straight in the database, so nothing is sent back to the tracker.
+ * tracker theme, so both sites start matched. The tracker wins, for troopers on its default theme
+ * too (Matt's call). The style is set straight in the database, so nothing is sent back to the
+ * tracker.
  */
 class MatchMemberStyles extends AbstractJob
 {
@@ -20,8 +20,6 @@ class MatchMemberStyles extends AbstractJob
     private const BATCH = 200;
 
     protected $defaultData = [
-        'include_default' => false,
-        'default_theme' => '',
         'last_user_id' => 0,
         'moved' => 0,
         'matched' => 0,
@@ -76,8 +74,7 @@ class MatchMemberStyles extends AbstractJob
     {
         $styleId = $theme !== null ? ($built[$theme] ?? 0) : 0;
 
-        if (!$styleId || !array_key_exists($userId, $styles)
-            || (!$this->data['include_default'] && $theme === $this->data['default_theme'])) {
+        if (!$styleId || !array_key_exists($userId, $styles)) {
             $this->data['skipped']++;
 
             return;

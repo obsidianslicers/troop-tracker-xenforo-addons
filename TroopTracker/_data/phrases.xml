@@ -116,9 +116,7 @@
   <phrase title="widget_def_desc.tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[The next open troops on Troop Tracker.]]></phrase>
   <phrase title="tt_match_member_styles" version_id="1030170" version_string="1.3.1"><![CDATA[Match members' forum styles to their tracker themes]]></phrase>
   <phrase title="tt_match_member_styles_hint" version_id="1030170" version_string="1.3.1"><![CDATA[After building, every member linked to the tracker moves to the Troop Tracker style of their tracker theme. The tracker wins, and nothing is sent back to it.]]></phrase>
-  <phrase title="tt_match_member_styles_include_default" version_id="1030170" version_string="1.3.1"><![CDATA[Include troopers on the tracker's default theme]]></phrase>
-  <phrase title="tt_match_member_styles_include_default_hint" version_id="1030170" version_string="1.3.1"><![CDATA[The tracker can't tell troopers who chose its default theme from those who never chose one, so they keep their forum style unless this is ticked.]]></phrase>
   <phrase title="tt_matching_member_styles_x" version_id="1030170" version_string="1.3.1"><![CDATA[Matching members' forum styles... {count} moved]]></phrase>
   <phrase title="tt_member_styles_tracker_unreachable" version_id="1030170" version_string="1.3.1"><![CDATA[The tracker couldn't be reached, so only some members were matched. Build again to finish.]]></phrase>
-  <phrase title="tt_member_styles_last_sync_x" version_id="1030170" version_string="1.3.1"><![CDATA[Last member match {date}: {moved} moved, {matched} already matched, {skipped} left alone.]]></phrase>
+  <phrase title="tt_member_styles_last_sync_x" version_id="1030170" version_string="1.3.1"><![CDATA[Last member match {date}: {moved} moved, {matched} already matched, {skipped} not found on the tracker.]]></phrase>
 </phrases>

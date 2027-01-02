@@ -138,15 +138,7 @@
 					hint="{{ phrase('tt_make_default_style_hint') }}" />
 				<xf:option name="match_members" value="1" checked="checked"
 					label="{{ phrase('tt_match_member_styles') }}"
-					hint="{{ phrase('tt_match_member_styles_hint') }}">
-					<xf:dependent>
-						<xf:checkbox>
-							<xf:option name="include_default" value="1"
-								label="{{ phrase('tt_match_member_styles_include_default') }}"
-								hint="{{ phrase('tt_match_member_styles_include_default_hint') }}" />
-						</xf:checkbox>
-					</xf:dependent>
-				</xf:option>
+					hint="{{ phrase('tt_match_member_styles_hint') }}" />
 			</xf:checkboxrow>
 			<xf:if is="$memberSync">
 				<div class="block-row block-row--minor">
