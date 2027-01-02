@@ -16,7 +16,11 @@ class EventBox extends AbstractWidget
     {
         $thread = $this->contextParams['thread'] ?? null;
 
-        if (!$thread instanceof \XF\Entity\Thread || !TrackerApi::isConfigured()) {
+        if (
+            !\XF::options()->ttShowWidgets
+            || !$thread instanceof \XF\Entity\Thread
+            || !TrackerApi::isConfigured()
+        ) {
             return '';
         }
 

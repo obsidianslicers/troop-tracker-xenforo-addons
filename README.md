@@ -115,7 +115,7 @@ With a read key, the forum can show live tracker data. It needs Troop Tracker's 
 1. On Troop Tracker, open **Command Staff > Plugins**, open the XenForo plugin's settings and set a long random **Forum read key**.
 2. On the forum, go to **Admin > Troop Tracker**, set **Tracker URL**, and paste the same key into **Tracker read key**.
 
-The Tracker tab, TKIDs and trooper cards are on from 1.3.1, and the event box and upcoming troops widgets are placed (installing or upgrading does this once; a forum that already has a widget doesn't get a second, and a widget you remove stays removed). They show nothing until the Tracker URL, and for cards and widgets the key, is set. TKIDs stay off while a style still has the old hand-made TKID edits; removing those on **Appearance > Troop Tracker styles** switches them on. Each can be turned off under **Admin > Troop Tracker**.
+The Tracker tab, TKIDs and trooper cards are on from 1.3.1, and the event box and upcoming troops widgets are placed (installing or upgrading does this once; a forum that already has a widget doesn't get a second, and a widget you remove stays removed). They show nothing until the Tracker URL, and for cards and widgets the key, is set. TKIDs stay off while a style still has the old hand-made TKID edits; removing those on **Appearance > Troop Tracker styles** switches them on. Each can be turned off under **Admin > Troop Tracker**; **Show Troop Tracker widgets** hides both widgets at once, and turning it back on brings them back where they were.
 
 What the forum can show:
 
