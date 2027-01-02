@@ -1,0 +1,73 @@
+name: Publish a release
+
+# A new version in addon.json, merged to main, becomes a GitHub release with the install zip
+# that other garrisons upload in Admin > Add-ons > Install/Upgrade from archive.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - TroopTracker/addon.json
+      - deploy/build-release.php
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # Forks and other garrisons' copies don't publish releases.
+    if: github.repository == 'obsidianslicers/troop-tracker-xenforo-addons'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: zip
+          coverage: none
+
+      - name: Read the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(php -r 'echo json_decode(file_get_contents("TroopTracker/addon.json"), true)["version_string"];')"
+          tag="${version// /-}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists, nothing to publish. Raise the version in addon.json for a new one."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the release zip
+        id: build
+        if: steps.version.outputs.exists != 'true'
+        run: echo "zip=$(php deploy/build-release.php build)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the release
+        if: steps.version.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: |
+          flags=()
+          # XenForo versions like "1.4.0 Beta 1" are test builds.
+          if [[ "$VERSION" == *" "* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$TAG" "$ZIP" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --generate-notes \
+            "${flags[@]}"
