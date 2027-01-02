@@ -61,6 +61,10 @@ class Setup extends AbstractSetup
         if ($previousVersion && $previousVersion < 1030170) {
             $this->switchOnForumFeatures();
         }
+
+        // Moves the built styles from the simple cache (1.3.0) to the registry now, so an
+        // uninstall before anything reads them doesn't forget them
+        \ObsidianSlicers\TroopTracker\Service\StyleBuilder::builtStyles();
     }
 
     public function uninstallStep1(): void
