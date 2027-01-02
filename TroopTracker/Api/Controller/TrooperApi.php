@@ -13,6 +13,12 @@ use XF\Api\Mvc\Reply\ApiResult as ApiResultReply;
  *   GET  /api/trooper-api/block-user?blocked_id=Y
  *   GET  /api/trooper-api/report-post?post_id=X&message=...
  *
+ * Needs only the API key:
+ *
+ *   GET  /api/trooper-api/version
+ *   POST /api/trooper-api/event-cache   event_id=N  (clears what the forum cached about event N)
+ *   POST /api/trooper-api/trooper-style user_id=N&theme=sith  (a trooper's theme picked on the tracker)
+ *
  * The acting user is always \XF::visitor() (the authenticated session user
  * or the API user resolved from XF-Api-Key / XF-Api-User headers).
  */
@@ -27,11 +33,69 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
     {
         parent::preDispatchController($action, $params);
 
+        // Troop Tracker asks for the version with just the API key, to see which features the forum supports.
+        if (stripos($action, 'version') !== false) {
+            return;
+        }
+
+        // Troop Tracker clears an event's cached box with its super user API key; a member's own
+        // key or a guest key can't
+        if (stripos($action, 'eventcache') !== false || stripos($action, 'trooperstyle') !== false) {
+            $key = \XF::apiKey();
+
+            if (!$key || $key->key_type !== 'super') {
+                throw $this->exception($this->noPermission());
+            }
+
+            return;
+        }
+
         if (!\XF::visitor()->user_id) {
             throw $this->exception(
                 $this->apiResult(['error' => 'You must be logged in.'])
             );
         }
+    }
+
+    /**
+     * POST event-cache: Troop Tracker saved a change to one event (a sign-up, a cancellation, a
+     * status change or an edit), so the forum drops what it cached about that event and its live
+     * box shows the change on the next page view. Only ever one event; nothing else is cleared.
+     */
+    public function actionPostEventCache(ParameterBag $params): \XF\Mvc\Reply\AbstractReply
+    {
+        $eventId = $this->filter('event_id', 'uint');
+
+        if (!$eventId) {
+            return $this->apiError('event_id is required.', 'event_id_required', [], 400);
+        }
+
+        $cleared = \ObsidianSlicers\TroopTracker\Service\TrackerApi::clearEvent($eventId);
+
+        return $this->apiSuccess(['cleared' => $cleared]);
+    }
+
+    /**
+     * POST trooper-style: a trooper picked a theme on Troop Tracker, so their forum account moves
+     * to the Troop Tracker style built for it. 404 when no style is built for that theme.
+     */
+    public function actionPostTrooperStyle(ParameterBag $params): \XF\Mvc\Reply\AbstractReply
+    {
+        $userId = $this->filter('user_id', 'uint');
+        $theme = $this->filter('theme', 'str');
+
+        /** @var \XF\Entity\User|null $user */
+        $user = $userId ? $this->em()->find('XF:User', $userId) : null;
+
+        if (!$user || $theme === '') {
+            return $this->apiError('user_id and theme are required.', 'user_and_theme_required', [], 400);
+        }
+
+        if (!\ObsidianSlicers\TroopTracker\Service\StyleSync::applyTrackerTheme($user, $theme)) {
+            return $this->apiError('No Troop Tracker style is built for that theme.', 'style_not_built', [], 404);
+        }
+
+        return $this->apiSuccess(['style_id' => $user->style_id]);
     }
 
     public function actionBlockUser(ParameterBag $params): ApiResultReply
@@ -129,6 +193,22 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
     public function actionGetReportPost(ParameterBag $params): ApiResultReply
     {
         return $this->actionReportPost($params);
+    }
+
+    /**
+     * GET /api/trooper-api/version
+     */
+    public function actionGetVersion(ParameterBag $params): ApiResultReply
+    {
+        /** @var \XF\Entity\AddOn|null $addOn */
+        $addOn = $this->em()->find('XF:AddOn', 'ObsidianSlicers/TroopTracker');
+
+        return $this->apiResult([
+            'version' => $addOn ? $addOn->version_string : null,
+            'version_id' => $addOn ? $addOn->version_id : null,
+            // the tracker leaves the roster out of event threads when the forum can show it live
+            'event_box' => \ObsidianSlicers\TroopTracker\Service\TrackerApi::isConfigured(),
+        ]);
     }
 
     public function actionPostWatchThread(ParameterBag $params): ApiResultReply

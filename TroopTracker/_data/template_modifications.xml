@@ -1,2 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<template_modifications/>
+<template_modifications>
+  <modification type="public" template="member_tooltip" modification_key="tt_trooper_tooltip" description="Troop Tracker TKID and name in member tooltips" execution_order="10" enabled="1" action="preg_replace">
+    <find><![CDATA[#(<xf:useractivity user="\$user"[^>]*/>\s*</xf:contentcheck>\s*</dd>\s*</dl>\s*</div>\s*</xf:if>)#]]></find>
+    <replace><![CDATA[$1
+<xf:callback class="ObsidianSlicers\TroopTracker\Template\TrooperCard" method="renderTooltip" params="[$user]"></xf:callback>]]></replace>
+  </modification>
+  <modification type="public" template="member_view" modification_key="tt_trooper_profile" description="Troop Tracker TKID, name and troops on member profiles" execution_order="10" enabled="1" action="preg_replace">
+    <find><![CDATA[#(<xf:useractivity user="\$user"[^>]*/>\s*</xf:contentcheck>\s*</dd>\s*</dl>\s*</div>\s*</xf:if>)#]]></find>
+    <replace><![CDATA[$1
+<xf:callback class="ObsidianSlicers\TroopTracker\Template\TrooperCard" method="renderProfile" params="[$user]"></xf:callback>]]></replace>
+  </modification>
+  <modification type="public" template="message_macros" modification_key="tt_trooper_card" description="Troop Tracker trooper card under each poster's name" execution_order="10" enabled="1" action="preg_replace">
+    <find><![CDATA[#(<h4 class="message-name">.*?</h4>)#s]]></find>
+    <replace><![CDATA[$1
+<xf:callback class="ObsidianSlicers\TroopTracker\Template\TrooperCard" method="renderCard" params="[$user]"></xf:callback>]]></replace>
+  </modification>
+</template_modifications>

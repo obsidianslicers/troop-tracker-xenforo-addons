@@ -1,2 +1,117 @@
 <?xml version="1.0" encoding="utf-8"?>
-<phrases/>
+<phrases>
+  <phrase title="admin_navigation.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker]]></phrase>
+  <phrase title="admin_navigation.ttAppearanceStyles" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker styles]]></phrase>
+  <phrase title="admin_navigation.ttDashboard" version_id="1030070" version_string="1.3.0"><![CDATA[Dashboard]]></phrase>
+  <phrase title="admin_navigation.ttTrackerStyles" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker styles]]></phrase>
+  <phrase title="cron_entry.ttPruneTrackerCache" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: clear old tracker answers]]></phrase>
+  <phrase title="custom_bb_code_desc.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[Shows a live box for a Troop Tracker event: its status, each shift with spots left, and a Sign up button.]]></phrase>
+  <phrase title="custom_bb_code_example.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[[TROOPTRACKER=123][/TROOPTRACKER]]]></phrase>
+  <phrase title="custom_bb_code_output.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[]]></phrase>
+  <phrase title="custom_bb_code_title.trooptracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker event]]></phrase>
+  <phrase title="nav.ttTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker]]></phrase>
+  <phrase title="option.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Show Tracker tab]]></phrase>
+  <phrase title="option.ttShowTrooperCards" version_id="1030070" version_string="1.3.0"><![CDATA[Show trooper cards on posts]]></phrase>
+  <phrase title="option.ttShowTrooperIds" version_id="1030070" version_string="1.3.0"><![CDATA[Show TKIDs on posts, profiles and tooltips]]></phrase>
+  <phrase title="option.ttTrackerKey" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker read key]]></phrase>
+  <phrase title="option.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker URL]]></phrase>
+  <phrase title="option_explain.ttShowTrackerTab" version_id="1030070" version_string="1.3.0"><![CDATA[Adds a Tracker tab to the forum's navigation for signed-in members. It signs them in to Troop Tracker with their forum account. Needs the Tracker URL and Troop Tracker's XenForo plugin 1.2.0 or newer. Rename the tab under Setup > Public navigation.]]></phrase>
+  <phrase title="option_explain.ttShowTrooperCards" version_id="1030070" version_string="1.3.0"><![CDATA[Adds each member's troop count to their card on posts and their profile. Needs the Tracker read key.]]></phrase>
+  <phrase title="option_explain.ttShowTrooperIds" version_id="1030070" version_string="1.3.0"><![CDATA[Shows each member's TKID and name, linked to their service record, under their name on posts, on their profile and in their member tooltip. It uses the trackerid, tkid and fullname custom fields that Troop Tracker's user sync fills in, and needs only the Tracker URL. No template edits are needed. If you made the old TKID template edits by hand, remove them under Appearance > Troop Tracker styles, or the TKID shows twice.]]></phrase>
+  <phrase title="option_explain.ttTrackerKey" version_id="1030070" version_string="1.3.0"><![CDATA[The Forum read key from the XenForo plugin's settings on Troop Tracker (plugin 1.2.0 or newer). It lets the forum show live event boxes, trooper cards and upcoming troops. It can only read.]]></phrase>
+  <phrase title="option_explain.ttTrackerUrl" version_id="1030070" version_string="1.3.0"><![CDATA[Your Troop Tracker's address, for example https://tracker.example.com.]]></phrase>
+  <phrase title="option_group.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker]]></phrase>
+  <phrase title="option_group_description.troopTracker" version_id="1030070" version_string="1.3.0"><![CDATA[Connects the forum to your Troop Tracker.]]></phrase>
+  <phrase title="ttTrackerUrl_invalid" version_id="1030070" version_string="1.3.0"><![CDATA[Enter the tracker's full address, starting with https://.]]></phrase>
+  <phrase title="tt_accessible" version_id="1030070" version_string="1.3.0"><![CDATA[Accessible]]></phrase>
+  <phrase title="tt_addon_version" version_id="1030070" version_string="1.3.0"><![CDATA[Add-on version]]></phrase>
+  <phrase title="tt_all_troops" version_id="1030070" version_string="1.3.0"><![CDATA[All troops]]></phrase>
+  <phrase title="tt_attendees" version_id="1030070" version_string="1.3.0"><![CDATA[Attendees]]></phrase>
+  <phrase title="tt_blasters" version_id="1030070" version_string="1.3.0"><![CDATA[Blasters]]></phrase>
+  <phrase title="tt_build_forum_styles" version_id="1030070" version_string="1.3.0"><![CDATA[Build forum styles]]></phrase>
+  <phrase title="tt_cache_counts_x_y" version_id="1030070" version_string="1.3.0"><![CDATA[{fresh} current, {total} in all]]></phrase>
+  <phrase title="tt_changing_area_amenities" version_id="1030070" version_string="1.3.0"><![CDATA[Changing area & amenities]]></phrase>
+  <phrase title="tt_character_types" version_id="1030070" version_string="1.3.0"><![CDATA[Character types]]></phrase>
+  <phrase title="tt_clear_tracker_cache" version_id="1030070" version_string="1.3.0"><![CDATA[Clear tracker cache]]></phrase>
+  <phrase title="tt_connection" version_id="1030070" version_string="1.3.0"><![CDATA[Connection]]></phrase>
+  <phrase title="tt_connection_bad_key" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker answered, but didn't accept the read key. Check that it matches the Forum read key in the tracker's XenForo plugin settings.]]></phrase>
+  <phrase title="tt_connection_http_x" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker answered HTTP {status}.]]></phrase>
+  <phrase title="tt_connection_needs_url_and_key" version_id="1030070" version_string="1.3.0"><![CDATA[Set the Tracker URL and Tracker read key first.]]></phrase>
+  <phrase title="tt_connection_ok" version_id="1030070" version_string="1.3.0"><![CDATA[Connected: Troop Tracker answered with the read key.]]></phrase>
+  <phrase title="tt_connection_unreachable_x" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker couldn't be reached: {error}]]></phrase>
+  <phrase title="tt_dashboard_explain" version_id="1030070" version_string="1.3.0"><![CDATA[Everything the Troop Tracker add-on does on this forum, and its settings.]]></phrase>
+  <phrase title="tt_event_box_in_threads" version_id="1030070" version_string="1.3.0"><![CDATA[Live event box in event threads]]></phrase>
+  <phrase title="tt_event_box_in_threads_explain" version_id="1030070" version_string="1.3.0"><![CDATA[Threads Troop Tracker posts start with a live box: status, shifts, roster, Sign up and the event details.]]></phrase>
+  <phrase title="tt_features" version_id="1030070" version_string="1.3.0"><![CDATA[Features]]></phrase>
+  <phrase title="tt_follows_tracker_default" version_id="1030070" version_string="1.3.0"><![CDATA[Forum default follows the tracker's default]]></phrase>
+  <phrase title="tt_forum_styles_built" version_id="1030070" version_string="1.3.0"><![CDATA[The forum styles now match the tracker's themes.]]></phrase>
+  <phrase title="tt_full" version_id="1030070" version_string="1.3.0"><![CDATA[Full]]></phrase>
+  <phrase title="tt_guest_of_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guest of {name}]]></phrase>
+  <phrase title="tt_guests_x" version_id="1030070" version_string="1.3.0"><![CDATA[Guests: {count}]]></phrase>
+  <phrase title="tt_location" version_id="1030070" version_string="1.3.0"><![CDATA[Location]]></phrase>
+  <phrase title="tt_make_default_style" version_id="1030070" version_string="1.3.0"><![CDATA[Make the tracker's default theme the forum's default style]]></phrase>
+  <phrase title="tt_make_default_style_hint" version_id="1030070" version_string="1.3.0"><![CDATA[Guests and members who haven't picked a style see the same look on both sites, and the forum follows if the tracker's default theme changes later (checked hourly). Members who picked their own style keep it.]]></phrase>
+  <phrase title="tt_manage_styles" version_id="1030070" version_string="1.3.0"><![CDATA[Manage styles]]></phrase>
+  <phrase title="tt_manage_widgets" version_id="1030070" version_string="1.3.0"><![CDATA[Manage widgets]]></phrase>
+  <phrase title="tt_my_next_troop" version_id="1030070" version_string="1.3.0"><![CDATA[My next troop]]></phrase>
+  <phrase title="tt_needs_read_key" version_id="1030070" version_string="1.3.0"><![CDATA[Needs the Tracker read key]]></phrase>
+  <phrase title="tt_no_additional_comments" version_id="1030070" version_string="1.3.0"><![CDATA[No additional comments provided.]]></phrase>
+  <phrase title="tt_no_one_signed_up_yet" version_id="1030070" version_string="1.3.0"><![CDATA[No one has signed up yet.]]></phrase>
+  <phrase title="tt_no_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[No troops are open right now.]]></phrase>
+  <phrase title="tt_not_built_yet" version_id="1030070" version_string="1.3.0"><![CDATA[Not built yet]]></phrase>
+  <phrase title="tt_not_placed" version_id="1030070" version_string="1.3.0"><![CDATA[Not placed]]></phrase>
+  <phrase title="tt_not_set" version_id="1030070" version_string="1.3.0"><![CDATA[Not set]]></phrase>
+  <phrase title="tt_number_of_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Number of troops]]></phrase>
+  <phrase title="tt_old_template_edits" version_id="1030070" version_string="1.3.0"><![CDATA[These styles still have the TKID template edits from the old setup steps. The add-on shows the TKID itself now, so with "Show TKIDs on posts, profiles and tooltips" on, members would see it twice. Removing them cuts out only those blocks and keeps any other changes to the templates.]]></phrase>
+  <phrase title="tt_old_template_edits_removed" version_id="1030070" version_string="1.3.0"><![CDATA[Removed the old TKID edits from {count} templates.]]></phrase>
+  <phrase title="tt_old_tkid_edits" version_id="1030070" version_string="1.3.0"><![CDATA[Old TKID template edits]]></phrase>
+  <phrase title="tt_old_tkid_edits_found_x" version_id="1030070" version_string="1.3.0"><![CDATA[{count} found: remove them, or TKIDs show twice]]></phrase>
+  <phrase title="tt_on" version_id="1030070" version_string="1.3.0"><![CDATA[On]]></phrase>
+  <phrase title="tt_open" version_id="1030070" version_string="1.3.0"><![CDATA[Open]]></phrase>
+  <phrase title="tt_organizer_comments" version_id="1030070" version_string="1.3.0"><![CDATA[Organizer comments]]></phrase>
+  <phrase title="tt_parking" version_id="1030070" version_string="1.3.0"><![CDATA[Parking]]></phrase>
+  <phrase title="tt_placed_x" version_id="1030070" version_string="1.3.0"><![CDATA[Placed ({count})]]></phrase>
+  <phrase title="tt_props_sabers" version_id="1030070" version_string="1.3.0"><![CDATA[Props/Sabers]]></phrase>
+  <phrase title="tt_referred_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Referred by: {name}]]></phrase>
+  <phrase title="tt_remove_old_template_edits" version_id="1030070" version_string="1.3.0"><![CDATA[Remove the old TKID edits]]></phrase>
+  <phrase title="tt_requested" version_id="1030070" version_string="1.3.0"><![CDATA[Requested]]></phrase>
+  <phrase title="tt_saved_answers" version_id="1030070" version_string="1.3.0"><![CDATA[Saved answers]]></phrase>
+  <phrase title="tt_secure_changing_area" version_id="1030070" version_string="1.3.0"><![CDATA[Secure changing area]]></phrase>
+  <phrase title="tt_service_record" version_id="1030070" version_string="1.3.0"><![CDATA[Service record]]></phrase>
+  <phrase title="tt_settings" version_id="1030070" version_string="1.3.0"><![CDATA[Settings]]></phrase>
+  <phrase title="tt_set" version_id="1030070" version_string="1.3.0"><![CDATA[Set]]></phrase>
+  <phrase title="tt_sign_up" version_id="1030070" version_string="1.3.0"><![CDATA[Sign up]]></phrase>
+  <phrase title="tt_signed_up_x" version_id="1030070" version_string="1.3.0"><![CDATA[Signed up: {count}]]></phrase>
+  <phrase title="tt_spots_left_x" version_id="1030070" version_string="1.3.0"><![CDATA[Spots left: {count}]]></phrase>
+  <phrase title="tt_stand_by_x" version_id="1030070" version_string="1.3.0"><![CDATA[Stand-by: {count}]]></phrase>
+  <phrase title="tt_style_built_from_tracker_theme" version_id="1030070" version_string="1.3.0"><![CDATA[Built from a Troop Tracker theme. Use Appearance > Troop Tracker styles to bring it up to date.]]></phrase>
+  <phrase title="tt_styles_built_x" version_id="1030070" version_string="1.3.0"><![CDATA[{count} built]]></phrase>
+  <phrase title="tt_styles_row_explain" version_id="1030070" version_string="1.3.0"><![CDATA[One forum style for each of the tracker's themes.]]></phrase>
+  <phrase title="tt_test_connection" version_id="1030070" version_string="1.3.0"><![CDATA[Test connection]]></phrase>
+  <phrase title="tt_tkid" version_id="1030070" version_string="1.3.0"><![CDATA[TKID]]></phrase>
+  <phrase title="tt_tracker_cache" version_id="1030070" version_string="1.3.0"><![CDATA[Tracker cache]]></phrase>
+  <phrase title="tt_tracker_cache_cleared" version_id="1030070" version_string="1.3.0"><![CDATA[The tracker cache is cleared.]]></phrase>
+  <phrase title="tt_tracker_cache_explain" version_id="1030070" version_string="1.3.0"><![CDATA[Answers from Troop Tracker are kept for 5 minutes, and the tracker clears an event when it changes. Older answers are kept for a week to show while the tracker can't be reached.]]></phrase>
+  <phrase title="tt_tracker_default" version_id="1030070" version_string="1.3.0"><![CDATA[tracker default]]></phrase>
+  <phrase title="tt_tracker_down_now" version_id="1030070" version_string="1.3.0"><![CDATA[The last request to Troop Tracker failed, so the forum is showing saved answers for a minute.]]></phrase>
+  <phrase title="tt_tracker_styles_explain" version_id="1030070" version_string="1.3.0"><![CDATA[Builds one forum style for each Troop Tracker theme, with the same colours, so the forum and the tracker look alike. Members pick one under Preferences > Style. Run it again after the tracker's themes change; it updates the same styles.]]></phrase>
+  <phrase title="tt_tracker_styles_need_key" version_id="1030070" version_string="1.3.0"><![CDATA[Set the Tracker URL and Tracker read key under Options > Troop Tracker first.]]></phrase>
+  <phrase title="tt_tracker_themes_unavailable" version_id="1030070" version_string="1.3.0"><![CDATA[The tracker didn't send its themes. Check the Tracker URL and read key, and that the tracker's XenForo plugin is 1.2.0 or newer.]]></phrase>
+  <phrase title="tt_tracker_unreachable_showing_saved" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker can't be reached right now, so this shows the last saved details.]]></phrase>
+  <phrase title="tt_troop_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker]]></phrase>
+  <phrase title="tt_troop_tracker_x_style" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: {name}]]></phrase>
+  <phrase title="tt_troops_x" version_id="1030070" version_string="1.3.0"><![CDATA[Troops: {count}]]></phrase>
+  <phrase title="tt_view_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View on the tracker]]></phrase>
+  <phrase title="tt_view_this_troop_on_the_tracker" version_id="1030070" version_string="1.3.0"><![CDATA[View this troop on the tracker]]></phrase>
+  <phrase title="tt_website" version_id="1030070" version_string="1.3.0"><![CDATA[Website]]></phrase>
+  <phrase title="tt_widget_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[Event box widget]]></phrase>
+  <phrase title="tt_widget_event_box_explain" version_id="1030070" version_string="1.3.0"><![CDATA[Shows the box in the sidebar of older event threads that have no box in their post.]]></phrase>
+  <phrase title="tt_widget_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Upcoming troops widget]]></phrase>
+  <phrase title="tt_widget_upcoming_troops_explain" version_id="1030070" version_string="1.3.0"><![CDATA[The next open troops, and a signed-in trooper's own next troop.]]></phrase>
+  <phrase title="tt_you_are_going" version_id="1030070" version_string="1.3.0"><![CDATA[You're going]]></phrase>
+  <phrase title="tt_you_x" version_id="1030070" version_string="1.3.0"><![CDATA[You: {status}]]></phrase>
+  <phrase title="widget_def.tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: event box]]></phrase>
+  <phrase title="widget_def.tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[Troop Tracker: upcoming troops]]></phrase>
+  <phrase title="widget_def_desc.tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[The live event box for a troop's thread. Put it in the thread view sidebar.]]></phrase>
+  <phrase title="widget_def_desc.tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[The next open troops on Troop Tracker.]]></phrase>
+</phrases>

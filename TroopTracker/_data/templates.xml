@@ -1,2 +1,705 @@
 <?xml version="1.0" encoding="utf-8"?>
-<templates/>
+<templates>
+  <template type="admin" title="tt_dashboard" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:title>{{ phrase('tt_troop_tracker') }}</xf:title>
+<xf:description>{{ phrase('tt_dashboard_explain') }}</xf:description>
+
+<div class="block">
+	<div class="block-container">
+		<h2 class="block-header">{{ phrase('tt_connection') }}</h2>
+		<div class="block-body">
+			<xf:formrow label="{{ phrase('tt_addon_version') }}">{$version.version_string}</xf:formrow>
+			<xf:formrow label="{{ phrase('option.ttTrackerUrl') }}">
+				<xf:if is="$urlSet"><a href="{$xf.options.ttTrackerUrl}" target="_blank">{$xf.options.ttTrackerUrl}</a><xf:else /><span class="u-muted">{{ phrase('tt_not_set') }}</span></xf:if>
+			</xf:formrow>
+			<xf:formrow label="{{ phrase('option.ttTrackerKey') }}">
+				<xf:if is="$configured">{{ phrase('tt_set') }}<xf:else /><span class="u-muted">{{ phrase('tt_not_set') }}</span></xf:if>
+			</xf:formrow>
+			<xf:if is="$connection">
+				<xf:formrow label="{{ phrase('tt_connection') }}">
+					<span class="{{ $connection.ok ? 'u-muted' : 'u-error' }}"><xf:fa icon="{{ $connection.ok ? 'fa-check-circle' : 'fa-exclamation-triangle' }}" /> {$connection.message}</span>
+				</xf:formrow>
+			<xf:elseif is="$cache.down" />
+				<xf:formrow label="{{ phrase('tt_connection') }}"><span class="u-error"><xf:fa icon="fa-exclamation-triangle" /> {{ phrase('tt_tracker_down_now') }}</span></xf:formrow>
+			</xf:if>
+		</div>
+		<div class="block-footer">
+			<xf:form action="{{ link('troop-tracker/test') }}" class="u-inline">
+				<xf:button type="submit" class="button--small" icon="refresh">{{ phrase('tt_test_connection') }}</xf:button>
+			</xf:form>
+		</div>
+	</div>
+</div>
+
+<xf:if is="$options is not empty">
+	<xf:form action="{{ link('options/update') }}" ajax="true" class="block">
+		<div class="block-container">
+			<h2 class="block-header">{{ phrase('tt_settings') }}</h2>
+			<div class="block-body">
+				<xf:foreach loop="$options" value="$option">
+					<xf:macro template="option_macros" name="option_row" arg-option="{$option}" />
+				</xf:foreach>
+			</div>
+			<xf:submitrow icon="save" />
+		</div>
+	</xf:form>
+</xf:if>
+
+<div class="block">
+	<div class="block-container">
+		<h2 class="block-header">{{ phrase('tt_features') }}</h2>
+		<div class="block-body">
+			<xf:formrow label="{{ phrase('tt_event_box_in_threads') }}" explain="{{ phrase('tt_event_box_in_threads_explain') }}">
+				<xf:if is="$configured">{{ phrase('tt_on') }}<xf:else /><span class="u-muted">{{ phrase('tt_needs_read_key') }}</span></xf:if>
+			</xf:formrow>
+			<xf:formrow label="{{ phrase('tt_widget_event_box') }}" explain="{{ phrase('tt_widget_event_box_explain') }}">
+				<xf:if is="$widgets.tt_event_box">{{ phrase('tt_placed_x', {'count': $widgets.tt_event_box}) }}<xf:else /><span class="u-muted">{{ phrase('tt_not_placed') }}</span></xf:if>
+				&middot; <a href="{{ link('widgets') }}">{{ phrase('tt_manage_widgets') }}</a>
+			</xf:formrow>
+			<xf:formrow label="{{ phrase('tt_widget_upcoming_troops') }}" explain="{{ phrase('tt_widget_upcoming_troops_explain') }}">
+				<xf:if is="$widgets.tt_upcoming_troops">{{ phrase('tt_placed_x', {'count': $widgets.tt_upcoming_troops}) }}<xf:else /><span class="u-muted">{{ phrase('tt_not_placed') }}</span></xf:if>
+				&middot; <a href="{{ link('widgets') }}">{{ phrase('tt_manage_widgets') }}</a>
+			</xf:formrow>
+			<xf:formrow label="{{ phrase('admin_navigation.ttTrackerStyles') }}" explain="{{ phrase('tt_styles_row_explain') }}">
+				{{ phrase('tt_styles_built_x', {'count': $builtStyles}) }}<xf:if is="$followDefault"> &middot; {{ phrase('tt_follows_tracker_default') }}</xf:if>
+				&middot; <a href="{{ link('troop-tracker-styles') }}">{{ phrase('tt_manage_styles') }}</a>
+			</xf:formrow>
+			<xf:if is="$oldEdits">
+				<xf:formrow label="{{ phrase('tt_old_tkid_edits') }}">
+					<span class="u-error">{{ phrase('tt_old_tkid_edits_found_x', {'count': $oldEdits}) }}</span>
+					&middot; <a href="{{ link('troop-tracker-styles') }}">{{ phrase('tt_remove_old_template_edits') }}</a>
+				</xf:formrow>
+			</xf:if>
+		</div>
+	</div>
+</div>
+
+<xf:form action="{{ link('troop-tracker/clear-cache') }}" class="block">
+	<div class="block-container">
+		<h2 class="block-header">{{ phrase('tt_tracker_cache') }}</h2>
+		<div class="block-body">
+			<xf:formrow label="{{ phrase('tt_saved_answers') }}" explain="{{ phrase('tt_tracker_cache_explain') }}">
+				{{ phrase('tt_cache_counts_x_y', {'fresh': $cache.fresh, 'total': $cache.total}) }}
+			</xf:formrow>
+		</div>
+		<xf:submitrow submit="{{ phrase('tt_clear_tracker_cache') }}" icon="delete" />
+	</div>
+</xf:form>]]></template>
+  <template type="admin" title="tt_tracker_styles" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:title>{{ phrase('admin_navigation.ttTrackerStyles') }}</xf:title>
+
+<div class="blockMessage blockMessage--info">{{ phrase('tt_tracker_styles_explain') }}</div>
+
+<xf:if is="$oldEdits is not empty">
+	<xf:form action="{{ link('troop-tracker-styles/remove-old-edits') }}" class="block">
+		<div class="block-container">
+			<div class="block-body block-row">
+				<div class="blockMessage blockMessage--warning">{{ phrase('tt_old_template_edits') }}</div>
+				<ul class="listPlain">
+					<xf:foreach loop="$oldEdits" value="$template">
+						<li><a href="{{ link('templates/edit', $template) }}">{$template.Style.title} &middot; {$template.title}</a></li>
+					</xf:foreach>
+				</ul>
+			</div>
+			<xf:submitrow submit="{{ phrase('tt_remove_old_template_edits') }}" icon="delete" />
+		</div>
+	</xf:form>
+</xf:if>
+
+<xf:if is="!$configured">
+	<div class="blockMessage blockMessage--warning">{{ phrase('tt_tracker_styles_need_key') }}</div>
+<xf:else />
+	<xf:form action="{{ link('troop-tracker-styles/build') }}" class="block">
+		<div class="block-container">
+			<div class="block-body">
+				<xf:datalist>
+					<xf:foreach loop="$themes" value="$theme">
+						<xf:datarow>
+							<xf:cell>
+								<xf:foreach loop="$theme.colors" key="$name" value="$color" if="in_array($name, ['body_bg', 'content_bg', 'primary', 'body_color', 'border'])">
+									<span style="display:inline-block;width:18px;height:18px;border:1px solid #888;border-radius:3px;background:{$color}" title="{$name}"></span>
+								</xf:foreach>
+							</xf:cell>
+							<xf:cell>{$theme.name}<xf:if is="$theme.is_default"> <span class="u-muted">({{ phrase('tt_tracker_default') }})</span></xf:if></xf:cell>
+							<xf:cell>
+								<xf:set var="$builtStyleId" value="{$built.{$theme.key}}" />
+								<xf:set var="$builtStyle" value="{$styles.{$builtStyleId}}" />
+								<xf:if is="$builtStyleId AND $builtStyle">
+									<a href="{{ link('styles/style-properties', $builtStyle) }}">{$builtStyle.title}</a>
+								<xf:else />
+									<span class="u-muted">{{ phrase('tt_not_built_yet') }}</span>
+								</xf:if>
+							</xf:cell>
+						</xf:datarow>
+					</xf:foreach>
+				</xf:datalist>
+			</div>
+			<xf:checkboxrow>
+				<xf:option name="set_default" value="1" checked="{$followDefault}"
+					label="{{ phrase('tt_make_default_style') }}"
+					hint="{{ phrase('tt_make_default_style_hint') }}" />
+			</xf:checkboxrow>
+			<xf:submitrow submit="{{ phrase('tt_build_forum_styles') }}" icon="save" />
+		</div>
+	</xf:form>
+</xf:if>]]></template>
+  <template type="admin" title="widget_def_options_tt_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[<hr class="formRowSep" />
+
+<xf:numberboxrow name="options[limit]" value="{$options.limit}" min="1" max="10"
+	label="{{ phrase('tt_number_of_troops') }}" />]]></template>
+  <template type="public" title="tt_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:css src="tt_tracker.less" />
+
+<div class="ttEventBox">
+	<xf:if is="$event.stale">
+		<div class="ttEventBox-stale"><xf:fa icon="fa-exclamation-triangle" /> {{ phrase('tt_tracker_unreachable_showing_saved') }}</div>
+	</xf:if>
+	<div class="ttEventBox-header">
+		<div class="ttEventBox-title">
+			<a href="{$eventUrl}" class="ttEventBox-name">{$event.name}</a>
+			<div class="ttEventBox-date"><xf:fa icon="fa-calendar-alt" /> {$event.date}<xf:if is="$event.venue"> &middot; {$event.venue}</xf:if></div>
+		</div>
+		<span class="ttEventBox-status ttEventBox-status--{$event.status}">{$event.status_label}</span>
+	</div>
+
+	<xf:if is="$event.shifts is not empty">
+		<ul class="listPlain ttEventBox-shifts">
+			<xf:foreach loop="$event.shifts" value="$shift">
+				<li class="ttEventBox-shift">
+					<div class="ttEventBox-shiftHead">
+						<span class="ttEventBox-time"><xf:fa icon="fa-clock" /> {$shift.time}</span>
+						<span class="ttEventBox-spots">
+							<xf:if is="$shift.mine"><span class="ttEventBox-pill ttEventBox-pill--mine"><xf:fa icon="fa-user-check" /> {{ phrase('tt_you_x', {'status': $shift.mine}) }}</span></xf:if>
+							<xf:if is="$shift.spots_left === null">
+								<span class="ttEventBox-pill">{{ phrase('tt_open') }}</span>
+							<xf:elseif is="$shift.spots_left > 0" />
+								<span class="ttEventBox-pill ttEventBox-pill--open">{{ phrase('tt_spots_left_x', {'count': number($shift.spots_left)}) }}</span>
+							<xf:else />
+								<span class="ttEventBox-pill ttEventBox-pill--full">{{ phrase('tt_full') }}</span>
+							</xf:if>
+							<xf:if is="$shift.stand_by">
+								<span class="ttEventBox-pill">{{ phrase('tt_stand_by_x', {'count': number($shift.stand_by)}) }}</span>
+							</xf:if>
+						</span>
+					</div>
+
+					<xf:if is="$shift.roster is not empty OR $shift.guests is not empty">
+						<details class="ttEventBox-roster">
+							<summary>{{ phrase('tt_signed_up_x', {'count': number(count($shift.roster))}) }}<xf:if is="$shift.guests is not empty"> &middot; {{ phrase('tt_guests_x', {'count': number(count($shift.guests))}) }}</xf:if></summary>
+							<ul class="listPlain ttEventBox-people">
+								<xf:foreach loop="$shift.roster" value="$trooper">
+									<li>
+										<span class="ttEventBox-person">{$trooper.name}</span>
+										<xf:if is="$event.requires_costume"><span class="ttEventBox-costume">{$trooper.costume}</span></xf:if>
+										<xf:if is="$trooper.status != 'Going'"><span class="ttEventBox-pill">{$trooper.status}</span></xf:if>
+									</li>
+								</xf:foreach>
+								<xf:foreach loop="$shift.guests" value="$guest">
+									<li>
+										<span class="ttEventBox-person">{$guest.name}</span>
+										<span class="ttEventBox-costume">{{ phrase('tt_guest_of_x', {'name': $guest.guest_of}) }}</span>
+										<xf:if is="$guest.status != 'Going'"><span class="ttEventBox-pill">{$guest.status}</span></xf:if>
+									</li>
+								</xf:foreach>
+							</ul>
+						</details>
+					<xf:elseif is="$shift.roster !== null" />
+						<div class="ttEventBox-empty">{{ phrase('tt_no_one_signed_up_yet') }}</div>
+					</xf:if>
+				</li>
+			</xf:foreach>
+		</ul>
+	</xf:if>
+
+	<xf:if is="$details">
+		<div class="ttEventBox-details">
+			<xf:if is="$details.credit_notice">
+				<div class="ttEventBox-notice"><xf:fa icon="fa-info-circle" /> {$details.credit_notice}</div>
+			</xf:if>
+			<dl class="ttEventBox-facts">
+				<xf:if is="$details.venue_address">
+					<div class="ttEventBox-fact ttEventBox-fact--wide"><dt><xf:fa icon="fa-map-marker-alt" /> {{ phrase('tt_location') }}</dt><dd>{$details.venue_address}</dd></div>
+				</xf:if>
+				<xf:if is="$details.event_website">
+					<div class="ttEventBox-fact ttEventBox-fact--wide"><dt><xf:fa icon="fa-link" /> {{ phrase('tt_website') }}</dt><dd><a href="{$details.event_website}" class="link link--external" target="_blank" rel="nofollow ugc noopener">{$details.event_website}</a></dd></div>
+				</xf:if>
+				<xf:if is="$details.expected_attendees">
+					<div class="ttEventBox-fact"><dt>{{ phrase('tt_attendees') }}</dt><dd>{$details.expected_attendees|number}</dd></div>
+				</xf:if>
+				<xf:if is="$details.requested_number_characters">
+					<div class="ttEventBox-fact"><dt>{{ phrase('tt_requested') }}</dt><dd>{$details.requested_number_characters|number}</dd></div>
+				</xf:if>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_parking') }}</dt><dd>{{ $details.parking_available ? phrase('yes') : phrase('no') }}</dd></div>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_blasters') }}</dt><dd>{{ $details.allow_blasters ? phrase('yes') : phrase('no') }}</dd></div>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_props_sabers') }}</dt><dd>{{ $details.allow_props ? phrase('yes') : phrase('no') }}</dd></div>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_accessible') }}</dt><dd>{{ $details.accessible ? phrase('yes') : phrase('no') }}</dd></div>
+				<div class="ttEventBox-fact"><dt>{{ phrase('tt_secure_changing_area') }}</dt><dd>{{ $details.secure_staging_area ? phrase('yes') : phrase('no') }}</dd></div>
+				<xf:if is="$details.requested_character_types">
+					<div class="ttEventBox-fact ttEventBox-fact--wide"><dt>{{ phrase('tt_character_types') }}</dt><dd>{$details.requested_character_types}</dd></div>
+				</xf:if>
+			</dl>
+			<xf:if is="$amenitiesHtml">
+				<div class="ttEventBox-section">
+					<h4 class="ttEventBox-sectionTitle">{{ phrase('tt_changing_area_amenities') }}</h4>
+					<div class="bbWrapper">{$amenitiesHtml|raw}</div>
+				</div>
+			</xf:if>
+			<div class="ttEventBox-section">
+				<h4 class="ttEventBox-sectionTitle"><xf:fa icon="fa-bullhorn" /> {{ phrase('tt_organizer_comments') }}</h4>
+				<xf:if is="$commentsHtml">
+					<div class="bbWrapper">{$commentsHtml|raw}</div>
+				<xf:else />
+					<div class="ttEventBox-empty">{{ phrase('tt_no_additional_comments') }}</div>
+				</xf:if>
+				<xf:if is="$details.referred_by">
+					<div class="ttEventBox-referred">{{ phrase('tt_referred_by_x', {'name': $details.referred_by}) }}</div>
+				</xf:if>
+			</div>
+		</div>
+	</xf:if>
+
+	<div class="ttEventBox-footer">
+		<xf:if is="$event.signed_up">
+			<span class="ttEventBox-going"><xf:fa icon="fa-check-circle" /> {{ phrase('tt_you_are_going') }}</span>
+			<a href="{$eventUrl}">{{ phrase('tt_view_on_the_tracker') }}</a>
+		<xf:elseif is="$event.is_open" />
+			<xf:button href="{$eventUrl}" class="button--cta" icon="add">{{ phrase('tt_sign_up') }}</xf:button>
+			<a href="{$eventUrl}">{{ phrase('tt_view_on_the_tracker') }}</a>
+		<xf:else />
+			<a href="{$eventUrl}">{{ phrase('tt_view_on_the_tracker') }}</a>
+		</xf:if>
+	</div>
+</div>]]></template>
+  <template type="public" title="tt_tracker.less" version_id="1030070" version_string="1.3.0"><![CDATA[.ttEventBox
+{
+	margin: @xf-paddingLarge 0;
+	border: @xf-borderSize solid @xf-borderColor;
+	border-left: 4px solid @xf-borderColorAttention;
+	border-radius: @xf-borderRadiusMedium;
+	background: @xf-contentAltBg;
+	max-width: 560px;
+	overflow: hidden;
+}
+
+.ttEventBox-header
+{
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: @xf-paddingMedium;
+	padding: @xf-paddingLarge;
+	border-bottom: @xf-borderSize solid @xf-borderColorFaint;
+}
+
+.ttEventBox-title
+{
+	min-width: 0;
+}
+
+.ttEventBox-name
+{
+	display: block;
+	font-weight: @xf-fontWeightHeavy;
+	font-size: @xf-fontSizeLarger;
+	line-height: @xf-lineHeightDefault;
+}
+
+.ttEventBox-date
+{
+	margin-top: 2px;
+	color: @xf-textColorMuted;
+	font-size: @xf-fontSizeSmall;
+}
+
+.ttEventBox-status
+{
+	flex: none;
+	padding: 2px 8px;
+	border-radius: @xf-borderRadiusLarge;
+	font-size: @xf-fontSizeSmaller;
+	font-weight: @xf-fontWeightHeavy;
+	text-transform: uppercase;
+	background: @xf-contentHighlightBg;
+	color: @xf-textColorMuted;
+
+	&.ttEventBox-status--open
+	{
+		background: fade(@xf-successColor, 15%);
+		color: @xf-successColor;
+	}
+
+	&.ttEventBox-status--cancelled
+	{
+		background: fade(@xf-errorColor, 15%);
+		color: @xf-errorColor;
+	}
+}
+
+.ttEventBox-shifts
+{
+	margin: 0;
+}
+
+.ttEventBox-shift
+{
+	padding: @xf-paddingMedium @xf-paddingLarge;
+	border-bottom: @xf-borderSize solid @xf-borderColorFaint;
+}
+
+.ttEventBox-shiftHead
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: @xf-paddingSmall @xf-paddingMedium;
+}
+
+.ttEventBox-time
+{
+	font-weight: @xf-fontWeightHeavy;
+}
+
+.ttEventBox-spots
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: @xf-paddingSmall;
+}
+
+.ttEventBox-pill
+{
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: @xf-borderRadiusLarge;
+	background: fade(@xf-textColor, 8%);
+	color: @xf-textColor;
+	font-size: @xf-fontSizeSmaller;
+	line-height: 1.6;
+	white-space: nowrap;
+
+	&.ttEventBox-pill--open
+	{
+		background: fade(@xf-successColor, 15%);
+		color: @xf-successColor;
+	}
+
+	&.ttEventBox-pill--mine
+	{
+		background: fade(@xf-linkColor, 15%);
+		color: @xf-linkColor;
+		font-weight: @xf-fontWeightNormal;
+	}
+
+	&.ttEventBox-pill--full
+	{
+		background: fade(@xf-errorColor, 15%);
+		color: @xf-errorColor;
+	}
+}
+
+.ttEventBox-roster
+{
+	margin-top: @xf-paddingSmall;
+
+	summary
+	{
+		cursor: pointer;
+		color: @xf-linkColor;
+		font-size: @xf-fontSizeSmall;
+	}
+}
+
+.ttEventBox-people
+{
+	margin-top: @xf-paddingSmall;
+
+	li
+	{
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 @xf-paddingMedium;
+		padding: 3px 0;
+		border-top: @xf-borderSize dashed @xf-borderColorFaint;
+	}
+}
+
+.ttEventBox-costume,
+.ttEventBox-empty
+{
+	color: @xf-textColorMuted;
+	font-size: @xf-fontSizeSmall;
+}
+
+.ttEventBox-empty
+{
+	margin-top: 2px;
+}
+
+.ttEventBox-stale
+{
+	padding: @xf-paddingSmall @xf-paddingLarge;
+	background: @xf-contentHighlightBg;
+	color: @xf-textColorAttention;
+	font-size: @xf-fontSizeSmall;
+	border-bottom: @xf-borderSize solid @xf-borderColorLight;
+}
+
+.ttEventBox-details
+{
+	padding: @xf-paddingMedium @xf-paddingLarge;
+	border-top: @xf-borderSize solid @xf-borderColorLight;
+}
+
+.ttEventBox-notice
+{
+	margin-bottom: @xf-paddingMedium;
+	font-weight: @xf-fontWeightHeavy;
+}
+
+.ttEventBox-facts
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: @xf-paddingSmall @xf-paddingLarge;
+	margin: 0;
+
+	dt
+	{
+		color: @xf-textColorMuted;
+		font-size: @xf-fontSizeSmaller;
+	}
+
+	dd
+	{
+		margin: 0;
+		word-break: break-word;
+	}
+}
+
+.ttEventBox-fact--wide
+{
+	grid-column: 1 / -1;
+}
+
+.ttEventBox-section
+{
+	margin-top: @xf-paddingLarge;
+}
+
+.ttEventBox-sectionTitle
+{
+	margin: 0 0 @xf-paddingSmall;
+	font-size: @xf-fontSizeNormal;
+	font-weight: @xf-fontWeightHeavy;
+}
+
+.ttEventBox-referred
+{
+	margin-top: @xf-paddingSmall;
+	color: @xf-textColorMuted;
+	font-size: @xf-fontSizeSmall;
+	font-style: italic;
+}
+
+.ttEventBox-footer
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: @xf-paddingMedium @xf-paddingLarge;
+	padding: @xf-paddingMedium @xf-paddingLarge;
+}
+
+.ttEventBox-going
+{
+	font-weight: @xf-fontWeightHeavy;
+	color: @xf-successColor;
+}
+
+.block-body > .ttEventBox
+{
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	max-width: none;
+
+	.ttEventBox-header,
+	.ttEventBox-shift,
+	.ttEventBox-footer
+	{
+		padding-left: @xf-blockPaddingH;
+		padding-right: @xf-blockPaddingH;
+	}
+
+	.ttEventBox-name
+	{
+		font-size: @xf-fontSizeLarge;
+	}
+
+	.ttEventBox-time
+	{
+		font-size: @xf-fontSizeSmall;
+	}
+
+	.ttEventBox-shiftHead
+	{
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+@media (max-width: @xf-responsiveNarrow)
+{
+	.ttEventBox-shiftHead
+	{
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+.ttTrooperCard
+{
+	margin-top: @xf-paddingSmall;
+	font-size: @xf-fontSizeSmaller;
+	text-align: center;
+
+	.ttTrooperCard-name
+	{
+		margin-top: 2px;
+		color: @xf-textColorDimmed;
+	}
+
+	.ttTrooperCard-troops
+	{
+		display: inline-block;
+		margin-top: 2px;
+		color: @xf-textColorMuted;
+	}
+}
+
+.ttTrooperId-tkid
+{
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 999px;
+	border: 1px solid fade(@xf-linkColor, 40%);
+	background: fade(@xf-linkColor, 12%);
+	color: @xf-linkColor;
+	font-weight: @xf-fontWeightHeavy;
+	letter-spacing: .04em;
+	white-space: nowrap;
+
+	&:hover
+	{
+		text-decoration: none;
+		background: fade(@xf-linkColor, 22%);
+	}
+}
+
+.ttTrooperId
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+
+	.ttTrooperId-name
+	{
+		font-weight: @xf-fontWeightHeavy;
+	}
+
+	.ttTrooperId-troops
+	{
+		color: @xf-textColorMuted;
+	}
+}
+
+.ttTrooperId--profile
+{
+	margin-top: @xf-paddingMedium;
+
+	.ttTrooperId-record
+	{
+		margin-left: auto;
+	}
+}
+
+@media (max-width: @xf-messageSingleColumnWidth)
+{
+	.ttTrooperCard
+	{
+		text-align: left;
+	}
+}
+
+@media (max-width: @xf-responsiveNarrow)
+{
+	.ttTrooperId--profile .ttTrooperId-record
+	{
+		margin-left: 0;
+	}
+}
+
+.ttUpcoming-next
+{
+	border-left: 3px solid @xf-textColorAttention;
+	background: fade(@xf-textColorAttention, 6%);
+}
+]]></template>
+  <template type="public" title="tt_trooper_card" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:css src="tt_tracker.less" />
+
+<xf:if is="$place == 'tooltip'">
+	<div class="memberTooltip-blurb ttTrooperId">
+		<xf:if is="$tkid"><a href="{$url}" class="ttTrooperId-tkid"><xf:fa icon="fa-helmet-battle" /> {$tkid}</a></xf:if>
+		<xf:if is="$name"><span class="ttTrooperId-name">{$name}</span></xf:if>
+	</div>
+<xf:elseif is="$place == 'profile'" />
+	<div class="memberHeader-blurb ttTrooperId ttTrooperId--profile">
+		<xf:if is="$tkid"><a href="{$url}" class="ttTrooperId-tkid"><xf:fa icon="fa-helmet-battle" /> {$tkid}</a></xf:if>
+		<xf:if is="$name"><span class="ttTrooperId-name">{$name}</span></xf:if>
+		<xf:if is="$troops !== null"><span class="ttTrooperId-troops"><xf:fa icon="fa-flag" /> {{ phrase('tt_troops_x', {'count': number($troops)}) }}</span></xf:if>
+		<a href="{$url}" class="button button--small ttTrooperId-record">{{ phrase('tt_service_record') }}</a>
+	</div>
+<xf:else />
+	<div class="ttTrooperCard">
+		<xf:if is="$tkid"><a href="{$url}" class="ttTrooperId-tkid"><xf:fa icon="fa-helmet-battle" /> {$tkid}</a></xf:if>
+		<xf:if is="$name"><div class="ttTrooperCard-name">{$name}</div></xf:if>
+		<xf:if is="$troops !== null"><a href="{$url}" class="ttTrooperCard-troops"><xf:fa icon="fa-flag" /> {{ phrase('tt_troops_x', {'count': number($troops)}) }}</a></xf:if>
+	</div>
+</xf:if>]]></template>
+  <template type="public" title="tt_widget_event_box" version_id="1030070" version_string="1.3.0"><![CDATA[<div class="block" {{ widget_data($widget) }}>
+	<div class="block-container">
+		<h3 class="block-minorHeader">{$title}</h3>
+		<div class="block-body">
+			{$box|raw}
+		</div>
+	</div>
+</div>]]></template>
+  <template type="public" title="tt_widget_upcoming_troops" version_id="1030070" version_string="1.3.0"><![CDATA[<xf:css src="tt_tracker.less" />
+<div class="block" {{ widget_data($widget) }}>
+	<div class="block-container">
+		<h3 class="block-minorHeader"><a href="{$allUrl}">{$title}</a></h3>
+		<xf:if is="$next">
+			<div class="block-body block-row ttUpcoming-next">
+				<div class="contentRow-minor"><xf:fa icon="fa-user-check" /> {{ phrase('tt_my_next_troop') }}</div>
+				<a href="{$next.url}">{$next.name}</a>
+				<div class="contentRow-minor">{$next.when}</div>
+			</div>
+		</xf:if>
+		<xf:if is="$events is not empty">
+			<ul class="block-body">
+				<xf:foreach loop="$events" value="$event">
+					<li class="block-row">
+						<a href="{$event.url}">{$event.name}</a>
+						<div class="contentRow-minor">{$event.date}</div>
+					</li>
+				</xf:foreach>
+			</ul>
+			<div class="block-footer">
+				<a href="{$allUrl}">{{ phrase('tt_all_troops') }}</a>
+			</div>
+		<xf:else />
+			<div class="block-body block-row">{{ phrase('tt_no_upcoming_troops') }}</div>
+		</xf:if>
+	</div>
+</div>]]></template>
+</templates>

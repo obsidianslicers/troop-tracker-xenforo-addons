@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <routes>
+  <route route_type="admin" route_prefix="troop-tracker" controller="ObsidianSlicers\TroopTracker\Admin\Controller\Dashboard"/>
+  <route route_type="admin" route_prefix="troop-tracker-styles" controller="ObsidianSlicers\TroopTracker\Admin\Controller\TrackerStyles"/>
   <route route_type="api" route_prefix="smilies" controller="ObsidianSlicers\TroopTracker\Api\Controller\Smilies"/>
   <route route_type="api" route_prefix="trooper-api" controller="ObsidianSlicers\TroopTracker\Api\Controller\TrooperApi"/>
   <route route_type="api" route_prefix="upgrade-stats" controller="ObsidianSlicers\TroopTracker\Api\Controller\UpgradeStats"/>

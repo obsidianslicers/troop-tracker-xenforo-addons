@@ -1,2 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<admin_navigation/>
+<admin_navigation>
+  <admin_navigation_entry navigation_id="ttAppearanceStyles" parent_navigation_id="appearance" display_order="1000" link="troop-tracker-styles" icon="" admin_permission_id="style" debug_only="0" development_only="0" hide_no_children="0"/>
+  <admin_navigation_entry navigation_id="ttDashboard" parent_navigation_id="troopTracker" display_order="10" link="troop-tracker" icon="" admin_permission_id="option" debug_only="0" development_only="0" hide_no_children="0"/>
+  <admin_navigation_entry navigation_id="ttTrackerStyles" parent_navigation_id="troopTracker" display_order="20" link="troop-tracker-styles" icon="" admin_permission_id="style" debug_only="0" development_only="0" hide_no_children="0"/>
+  <admin_navigation_entry navigation_id="troopTracker" parent_navigation_id="" display_order="75" link="troop-tracker" icon="fa-jedi" admin_permission_id="" debug_only="0" development_only="0" hide_no_children="1"/>
+</admin_navigation>

@@ -1,0 +1,62 @@
+<?php
+
+namespace ObsidianSlicers\TroopTracker\Admin\Controller;
+
+use ObsidianSlicers\TroopTracker\Service\OldTemplateEdits;
+use ObsidianSlicers\TroopTracker\Service\StyleBuilder;
+use ObsidianSlicers\TroopTracker\Service\TrackerApi;
+use XF\Admin\Controller\AbstractController;
+use XF\Mvc\ParameterBag;
+
+/**
+ * Appearance > Troop Tracker styles: builds a forum style for each tracker theme.
+ */
+class TrackerStyles extends AbstractController
+{
+    protected function preDispatchController($action, ParameterBag $params)
+    {
+        $this->assertAdminPermission('style');
+    }
+
+    public function actionIndex()
+    {
+        $built = StyleBuilder::builtStyles();
+        $styles = $built ? $this->em()->findByIds('XF:Style', array_values($built)) : [];
+
+        return $this->view('ObsidianSlicers\TroopTracker:TrackerStyles', 'tt_tracker_styles', [
+            'configured' => TrackerApi::isConfigured(),
+            'themes' => (new TrackerApi())->themes(),
+            'built' => $built,
+            'styles' => $styles,
+            'oldEdits' => (new OldTemplateEdits())->find(),
+            'followDefault' => StyleBuilder::followsTrackerDefault(),
+        ]);
+    }
+
+    public function actionBuild()
+    {
+        $this->assertPostOnly();
+
+        $themes = (new TrackerApi())->themes();
+
+        if (!$themes) {
+            return $this->error(\XF::phrase('tt_tracker_themes_unavailable'));
+        }
+
+        (new StyleBuilder())->build($themes, (bool) $this->filter('set_default', 'bool'));
+
+        return $this->redirect($this->buildLink('troop-tracker-styles'), \XF::phrase('tt_forum_styles_built'));
+    }
+
+    public function actionRemoveOldEdits()
+    {
+        $this->assertPostOnly();
+
+        $count = (new OldTemplateEdits())->remove();
+
+        return $this->redirect(
+            $this->buildLink('troop-tracker-styles'),
+            \XF::phrase('tt_old_template_edits_removed', ['count' => $count])
+        );
+    }
+}
