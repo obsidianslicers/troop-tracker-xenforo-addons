@@ -183,6 +183,10 @@ class StyleBuilder
             $c['card_cap_bg'] ?? null, $navbar,
         ]));
         $link = self::legible($primary, $surfaces, '#ffffff');
+        // Block headers (forum categories, sidebar boxes) get the theme's own colours, so a parent
+        // style that paints them in its accent colour can't leave the title the same colour
+        $header = $c['card_cap_bg'] ?? ($c['card_bg'] ?? ($c['content_bg'] ?? $navbar));
+        $headerLink = self::legible($primary, [$header], '#ffffff');
         // Styles whose primary colour can carry white text keep it at 4.5:1, resting and hovered.
         $buttonBg = self::legible($primary, ['#ffffff'], '#000000');
         $buttonHover = self::mix($buttonBg, '#000000', 10);
@@ -210,6 +214,8 @@ class StyleBuilder
 .block-tabHeader .tabs-tab.is-active, .tabs--standalone .tabs-tab.is-active { color: {$link}; border-color: {$link}; }
 .block-tabHeader .tabs-tab:not(.is-readonly):hover, .tabs--standalone .tabs-tab:not(.is-readonly):hover { color: {$text}; background: fade({$text}, 10%); }
 .block-filterBar .filterBar-filterToggle:hover, .block-filterBar .filterBar-menuTrigger:hover { color: {$text}; background: fade({$text}, 10%); }
+.block-header { background: {$header}; color: {$text}; }
+.block-header a, .block-header a:hover { color: {$headerLink}; }
 {$buttonRule}
 LESS;
 
