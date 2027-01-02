@@ -5,11 +5,14 @@ namespace ObsidianSlicers\TroopTracker\Service;
 /**
  * Builds one XenForo style per Troop Tracker theme from the tracker's theme colours, as children
  * of the default style, and rebuilds them in place when run again. The styles it made are
- * remembered in the add-on's simple cache, so renaming one on the forum doesn't make a second.
+ * remembered in the data registry, which outlives an uninstall (XenForo deletes the add-on's
+ * simple cache then, but the styles stay), so renaming one or reinstalling doesn't make a second.
  */
 class StyleBuilder
 {
     private const CACHE_KEY = 'trackerStyles';
+
+    private const REGISTRY_KEY = 'ttTrackerStyles';
 
     private const FOLLOW_KEY = 'followTrackerDefault';
 
@@ -18,9 +21,21 @@ class StyleBuilder
      */
     public static function builtStyles(): array
     {
-        $cache = \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker');
+        $built = \XF::registry()->get(self::REGISTRY_KEY);
 
-        return (array) $cache->getValue(self::CACHE_KEY);
+        if (is_array($built)) {
+            return $built;
+        }
+
+        // 1.3.0 kept them in the simple cache
+        $cache = \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker');
+        $built = (array) $cache->getValue(self::CACHE_KEY);
+
+        if ($built) {
+            \XF::registry()->set(self::REGISTRY_KEY, $built);
+        }
+
+        return $built;
     }
 
     /**
@@ -53,7 +68,7 @@ class StyleBuilder
             $this->writeExtraLess($style, $theme['colors']);
         }
 
-        \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::CACHE_KEY, $built);
+        \XF::registry()->set(self::REGISTRY_KEY, $built);
 
         \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')->setValue(self::FOLLOW_KEY, $setDefault);
 
@@ -119,12 +134,19 @@ class StyleBuilder
     {
         /** @var \XF\Entity\Style|null $style */
         $style = $style_id ? \XF::em()->find('XF:Style', $style_id) : null;
+        $title = \XF::phrase('tt_troop_tracker_x_style', ['name' => $name])->render('raw');
+
+        // Not remembered (an install from before the registry was used): reuse the style made
+        // for this theme before rather than make a second.
+        if (!$style) {
+            $style = \XF::finder('XF:Style')->where('title', $title)->order('style_id')->fetchOne();
+        }
 
         if (!$style) {
             /** @var \XF\Entity\Style $style */
             $style = \XF::em()->create('XF:Style');
             $style->parent_id = $parent_id;
-            $style->title = \XF::phrase('tt_troop_tracker_x_style', ['name' => $name])->render('raw');
+            $style->title = $title;
             $style->description = \XF::phrase('tt_style_built_from_tracker_theme')->render('raw');
             $style->user_selectable = true;
 
@@ -146,8 +168,8 @@ class StyleBuilder
     /**
      * Text XenForo colours from its own darker shades (inactive tabs, the staff bar, plain
      * buttons, links inside posts) would nearly vanish on a dark tracker theme, so the style's
-     * extra.less sets them from the theme. The styles are the builder's own, so it overwrites
-     * extra.less each time.
+     * extra.less sets them from the theme, below the CSS the style inherits. The styles are the
+     * builder's own, so it rewrites extra.less each time.
      *
      * @param array<string, string> $c
      */
@@ -161,6 +183,10 @@ class StyleBuilder
             $c['card_cap_bg'] ?? null, $navbar,
         ]));
         $link = self::legible($primary, $surfaces, '#ffffff');
+        // Block headers (forum categories, sidebar boxes) get the theme's own colours, so a parent
+        // style that paints them in its accent colour can't leave the title the same colour
+        $header = $c['card_cap_bg'] ?? ($c['card_bg'] ?? ($c['content_bg'] ?? $navbar));
+        $headerLink = self::legible($primary, [$header], '#ffffff');
         // Styles whose primary colour can carry white text keep it at 4.5:1, resting and hovered.
         $buttonBg = self::legible($primary, ['#ffffff'], '#000000');
         $buttonHover = self::mix($buttonBg, '#000000', 10);
@@ -188,6 +214,8 @@ class StyleBuilder
 .block-tabHeader .tabs-tab.is-active, .tabs--standalone .tabs-tab.is-active { color: {$link}; border-color: {$link}; }
 .block-tabHeader .tabs-tab:not(.is-readonly):hover, .tabs--standalone .tabs-tab:not(.is-readonly):hover { color: {$text}; background: fade({$text}, 10%); }
 .block-filterBar .filterBar-filterToggle:hover, .block-filterBar .filterBar-menuTrigger:hover { color: {$text}; background: fade({$text}, 10%); }
+.block-header { background: {$header}; color: {$text}; }
+.block-header a, .block-header a:hover { color: {$headerLink}; }
 {$buttonRule}
 LESS;
 
@@ -203,17 +231,45 @@ LESS;
             $template->title = 'extra.less';
         }
 
-        // marked with the master template's version, so XenForo doesn't list it as outdated
-        $master = \XF::finder('XF:Template')
-            ->where(['style_id' => 0, 'type' => 'public', 'title' => 'extra.less'])
-            ->fetchOne();
+        // Built on the extra.less the style would otherwise inherit, so a garrison's own CSS in
+        // the parent style still applies, and marked with its version so XenForo doesn't list
+        // the style's copy as outdated
+        $inherited = $this->inheritedExtraLess($style);
+        $base = $inherited ? trim((string) $inherited->template) : '';
 
-        $template->template = $less;
-        $template->addon_id = $master ? $master->addon_id : 'XF';
-        $template->version_id = $master ? $master->version_id : 0;
-        $template->version_string = $master ? $master->version_string : '';
+        $template->template = $base === '' ? $less : $base . "\n\n" . $less;
+        $template->addon_id = $inherited ? $inherited->addon_id : 'XF';
+        $template->version_id = $inherited ? $inherited->version_id : 0;
+        $template->version_string = $inherited ? $inherited->version_string : '';
         $template->last_edit_date = \XF::$time;
         $template->save();
+    }
+
+    /**
+     * The nearest parent style's extra.less, or the master one.
+     */
+    private function inheritedExtraLess(\XF\Entity\Style $style): ?\XF\Entity\Template
+    {
+        $seen = [];
+        $parentId = (int) $style->parent_id;
+
+        while ($parentId > 0 && !isset($seen[$parentId])) {
+            $seen[$parentId] = true;
+            $template = \XF::finder('XF:Template')
+                ->where(['style_id' => $parentId, 'type' => 'public', 'title' => 'extra.less'])
+                ->fetchOne();
+
+            if ($template) {
+                return $template;
+            }
+
+            $parent = \XF::em()->find('XF:Style', $parentId);
+            $parentId = $parent ? (int) $parent->parent_id : 0;
+        }
+
+        return \XF::finder('XF:Template')
+            ->where(['style_id' => 0, 'type' => 'public', 'title' => 'extra.less'])
+            ->fetchOne();
     }
 
     /**

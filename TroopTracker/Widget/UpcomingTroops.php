@@ -17,7 +17,7 @@ class UpcomingTroops extends AbstractWidget
 
     public function render()
     {
-        if (!TrackerApi::isConfigured()) {
+        if (!\XF::options()->ttShowWidgets || !TrackerApi::isConfigured()) {
             return '';
         }
 

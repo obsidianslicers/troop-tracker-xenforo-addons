@@ -35,6 +35,7 @@ ObsidianSlicers/TroopTracker/
 │   ├── TrooperApi.php                  GET    /api/trooper-api/version
 │   │                                   POST   /api/trooper-api/event-cache
 │   │                                   POST   /api/trooper-api/trooper-style
+│   │                                   POST   /api/trooper-api/thread-prefixes
 │   │                                   GET    /api/trooper-api/block-user
 │   │                                   GET    /api/trooper-api/report-post
 │   │                                   POST   /api/trooper-api/watch-thread
@@ -93,6 +94,8 @@ ObsidianSlicers/TroopTracker/
 
 **Admin > Troop Tracker > Troop Tracker styles** (also under Appearance) reads the tracker's themes, with their colours, and **Build forum styles** makes one forum style for each (Troop Tracker: Stormtrooper, Clone, ...), or updates them in place. Build again after the tracker's colours change. Tick **Make the tracker's default theme the forum's default style** to keep the forum default in step; an hourly check follows it.
 
+**Match members' forum styles to their tracker themes** (ticked by default, 1.3.1) runs after the build as a background job. It moves every member linked to the tracker (with a `trackerid`) to the Troop Tracker style of their tracker theme, using the tracker's `forum-api/trooper-themes`. The tracker wins, and nothing is sent back to it. That includes troopers on the tracker's default theme, so members who never picked a theme move to its style (Troop Tracker: Stormtrooper). The page shows how many members the last run moved, how many already matched, and how many weren't found on the tracker. Building again only changes members who have drifted. It needs a tracker with obsidianslicers/trooper-tracker#816.
+
 A trooper's own choice follows them between the sites: picking a theme on the tracker moves their forum account to the matching Troop Tracker style, and picking one of those styles in the forum's style chooser sets their tracker theme. Other forum styles leave the tracker alone. This needs the Tracker read key, the forum account linked on the tracker, and the styles built.
 
 ### Tracker tab (1.3.0)
@@ -101,9 +104,9 @@ The add-on can put a **Tracker** tab in the forum's navigation. Members who clic
 
 1. Go to **Admin > Troop Tracker**.
 2. Set **Tracker URL** to your tracker's address, for example `https://tracker.example.com`.
-3. Turn on **Show Tracker tab**.
+3. **Show Tracker tab** is on from 1.3.1, so the tab appears once the URL is set.
 
-The tab is off until then, so upgrading changes nothing on its own. Rename or move it under **Setup > Public navigation**.
+The tab stays hidden until the URL is set. Rename or move it under **Setup > Public navigation**.
 
 ### Live troops on the forum (1.3.0)
 
@@ -112,13 +115,15 @@ With a read key, the forum can show live tracker data. It needs Troop Tracker's 
 1. On Troop Tracker, open **Command Staff > Plugins**, open the XenForo plugin's settings and set a long random **Forum read key**.
 2. On the forum, go to **Admin > Troop Tracker**, set **Tracker URL**, and paste the same key into **Tracker read key**.
 
-Then any of these can be turned on:
+The Tracker tab, TKIDs and trooper cards are on from 1.3.1, and the event box and upcoming troops widgets are placed (installing or upgrading does this once; a forum that already has a widget doesn't get a second, and a widget you remove stays removed). They show nothing until the Tracker URL, and for cards and widgets the key, is set. TKIDs stay off while a style still has the old hand-made TKID edits; removing those on **Appearance > Troop Tracker styles** switches them on. Each can be turned off under **Admin > Troop Tracker**; **Show Troop Tracker widgets** hides both widgets at once, and turning it back on brings them back where they were.
+
+What the forum can show:
 
 - **Event box in a post:** `[TROOPTRACKER=123][/TROOPTRACKER]` shows event 123's status, each shift with spots left and its roster, a **Sign up** button, and the event's details (location, website, attendees, parking, blasters, amenities, organizer comments). A member already going sees "You're going". The details show only to members who can read the event's own forum thread, so the tag in another forum shows none. Threads the tracker makes with this box keep only the event's name, address and a tracker link as text, for forum search, alert emails and quotes.
 - **Event box widget:** add the **Troop Tracker: event box** widget to the *Thread view: Sidebar* position under **Appearance > Widgets**. It shows the box on any thread a tracker event is linked to, and nothing on other threads.
 - **Upcoming troops widget:** add **Troop Tracker: upcoming troops** anywhere (the forum list sidebar works well) and pick how many troops to show.
-- **TKIDs:** turn on **Show TKIDs on posts, profiles and tooltips**. Each member's TKID and name, linked to their service record, then show under their name on posts, on their profile and in their member tooltip. It uses the `trackerid`, `tkid` and `fullname` custom fields that the tracker's user sync fills in, and needs only the Tracker URL. This replaces the template edits the old setup steps had you make by hand. If your styles still have them, **Appearance > Troop Tracker styles** lists them and can remove just those blocks.
-- **Trooper cards:** turn on **Show trooper cards on posts** to add each member's troop count to their card on posts and their profile. This needs the read key. Minors, troopers who aren't active, and troopers who turned their card off on the tracker never get a count.
+- **TKIDs** (**Show TKIDs on posts, profiles and tooltips**): each member's TKID and name, linked to their service record, then show under their name on posts, on their profile and in their member tooltip. It uses the `trackerid`, `tkid` and `fullname` custom fields that the tracker's user sync fills in, and needs only the Tracker URL. This replaces the template edits the old setup steps had you make by hand. If your styles still have them, **Appearance > Troop Tracker styles** lists them and can remove just those blocks.
+- **Trooper cards** (**Show trooper cards on posts**): adds each member's troop count to their card on posts and their profile. This needs the read key. Minors, troopers who aren't active, and troopers who turned their card off on the tracker never get a count.
 
 Every link opens the tracker through `/go`, so members arrive signed in. Answers from the tracker are kept for 5 minutes in the `xf_tt_tracker_cache` table (30 minutes for a thread with no event), so a busy thread costs the tracker one request, and a slow tracker holds a page up for at most 3 seconds. When a sign-up, cancellation, status change or edit is saved, the tracker clears that one event (`POST api/trooper-api/event-cache`), so the box shows it on the next page view; if that call fails, the 5 minutes still apply. While the tracker can't be reached, the box shows the last answer it got, with a warning. An hourly cron entry removes answers that expired over a week ago.
 
@@ -429,9 +434,13 @@ Troop Tracker calls this after it saves a change to an event. It needs a **super
 { "success": true, "cleared": 3 }
 ```
 
+### POST `api/trooper-api/thread-prefixes`
+
+Troop Tracker calls this (1.3.1) so a forum needs no thread prefix setup. It needs a **super user** API key and `node_ids[]`, the forums the tracker posts event threads in. The add-on makes **Open**, **Full**, **Cancelled** and **Completed** prefixes the first time, allows them in those forums (keeping any other forums they're allowed in), and answers `{"success": true, "prefixes": {"open": 1, "full": 2, "cancelled": 3, "completed": 4}}`. Renaming or recolouring them on the forum is kept; a deleted one is made again. Prefix IDs set in the tracker's XenForo plugin settings win over these.
+
 ### POST `api/trooper-api/trooper-style`
 
-Troop Tracker calls this when a trooper picks a theme. It needs a **super user** API key, `user_id` and `theme` (the tracker's theme key, such as `sith`). The member moves to the Troop Tracker style built for that theme, if they use the forum default or a Troop Tracker style; a member who chose some other forum style keeps it. 404 `style_not_built` when no style is built for the theme.
+Troop Tracker calls this when a trooper picks a theme. It needs a **super user** API key, `user_id` and `theme` (the tracker's theme key, such as `sith`). The member moves to the Troop Tracker style built for that theme, whatever style they were on. 404 `style_not_built` when no style is built for the theme.
 
 ### GET `api/trooper-api/block-user`
 
@@ -685,4 +694,43 @@ In this repository's **Settings > Secrets and variables > Actions**:
 
 If the forum is on the same server as Troop Tracker, the secrets are the same values as Troop Tracker's `LIGHTSAIL_HOST`, `LIGHTSAIL_USER` and `LIGHTSAIL_SSH_KEY`.
 
-The SSH user needs PHP, `tar`, and write access to `src/addons/ObsidianSlicers/` and `internal_data/` in the forum folder. Other garrisons' forks skip the workflow.
+The SSH user needs PHP, `tar`, and write access to `src/addons/ObsidianSlicers/` and `internal_data/` in the forum folder.
+
+#### When the forum's files belong to the web server's user
+
+XenForo rewrites its compiled templates in `internal_data/code_cache` on every install, upgrade and rebuild, and the ones the forum compiled itself belong to the web server's user (usually `www-data`). If the SSH user can't write them, install the **runner** once, as root, from the uploaded copy (`ADDON_CLONE_DIR`):
+
+```bash
+sudo bash /home/admin/troop-tracker-xenforo-addons/deploy/install-runner.sh \
+    --forum-dir /var/www/html/boards --deploy-user admin
+# add --web-user www-data if it can't tell, and --php /usr/bin/php8.3 for another PHP
+```
+
+It installs:
+
+- `/usr/local/sbin/troop-tracker-xf`, a copy of `deploy/xf-runner.sh`, owned by root so the deploy user can't change it.
+- `/etc/troop-tracker-xf.conf`, owned by root, with the forum folder, the web user and the PHP binary. The runner takes nothing else from the deploy.
+- `/etc/sudoers.d/troop-tracker-xf`, which lets the deploy user run only that script, only as the web user, and only as one of:
+  - `preflight`
+  - `state`
+  - `install`, `upgrade` or `rebuild` of `ObsidianSlicers/TroopTracker`
+
+  No shell, no other command and no other add-on.
+
+The installer reaches the server with a deploy, so the first time goes like this:
+
+1. Merge to `main`, or run the workflow. The deploy uploads the files to `ADDON_CLONE_DIR`, then its preflight stops with "Nothing was changed" and prints the install command with your paths.
+2. Run that command on the server with `sudo`.
+3. Run the workflow again from **Actions > Deploy to the forum > Run workflow**.
+
+If XenForo shows the add-on with **Action pending** from an earlier failed deploy, clear it first: run the waiting jobs in the admin panel (Tools > Run job), or use **Rebuild** from the add-on's menu. The deploy doesn't repair a half-finished action.
+
+Run it again after changing the forum folder, the web user or PHP, or when `deploy/xf-runner.sh` changes. It ends with the runner's permission check.
+
+Every deploy starts with a permissions preflight and stops with "Nothing was changed" if anything is wrong:
+
+- The SSH user can replace the add-on folder and its staging folder.
+- Without the runner, it can write XenForo's cache. If it can't, the preflight names the runner command to run.
+- With the runner, the rule works, the runner is set up for this forum, and the web user can write `internal_data` and `data` and read the add-on.
+
+Other garrisons' forks skip the workflow.

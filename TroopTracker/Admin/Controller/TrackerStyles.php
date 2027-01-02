@@ -30,6 +30,8 @@ class TrackerStyles extends AbstractController
             'styles' => $styles,
             'oldEdits' => (new OldTemplateEdits())->find(),
             'followDefault' => StyleBuilder::followsTrackerDefault(),
+            'memberSync' => \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')
+                ->getValue(\ObsidianSlicers\TroopTracker\Job\MatchMemberStyles::SUMMARY_KEY),
         ]);
     }
 
@@ -45,6 +47,20 @@ class TrackerStyles extends AbstractController
 
         (new StyleBuilder())->build($themes, (bool) $this->filter('set_default', 'bool'));
 
+        if ($this->filter('match_members', 'bool')) {
+            $jobId = $this->app->jobManager()->enqueueUnique(
+                'ttMatchMemberStyles',
+                'ObsidianSlicers\TroopTracker:MatchMemberStyles',
+                [],
+                true
+            );
+
+            return $this->redirect($this->buildLink('tools/run-job', null, [
+                'only_id' => $jobId,
+                '_xfRedirect' => $this->buildLink('troop-tracker-styles'),
+            ]));
+        }
+
         return $this->redirect($this->buildLink('troop-tracker-styles'), \XF::phrase('tt_forum_styles_built'));
     }
 
@@ -52,7 +68,13 @@ class TrackerStyles extends AbstractController
     {
         $this->assertPostOnly();
 
-        $count = (new OldTemplateEdits())->remove();
+        $edits = new OldTemplateEdits();
+        $count = $edits->remove();
+
+        // TKIDs were held off only because of these edits (Setup::switchOnForumFeatures)
+        if ($count > 0 && $edits->find()->count() === 0) {
+            \XF::repository('XF:Option')->updateOptions(['ttShowTrooperIds' => 1]);
+        }
 
         return $this->redirect(
             $this->buildLink('troop-tracker-styles'),

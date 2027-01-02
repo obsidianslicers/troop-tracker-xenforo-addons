@@ -40,7 +40,10 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
 
         // Troop Tracker clears an event's cached box with its super user API key; a member's own
         // key or a guest key can't
-        if (stripos($action, 'eventcache') !== false || stripos($action, 'trooperstyle') !== false) {
+        if (stripos($action, 'eventcache') !== false
+            || stripos($action, 'trooperstyle') !== false
+            || stripos($action, 'threadprefixes') !== false
+        ) {
             $key = \XF::apiKey();
 
             if (!$key || $key->key_type !== 'super') {
@@ -73,6 +76,19 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
         $cleared = \ObsidianSlicers\TroopTracker\Service\TrackerApi::clearEvent($eventId);
 
         return $this->apiSuccess(['cleared' => $cleared]);
+    }
+
+    /**
+     * POST thread-prefixes: the Open, Full, Cancelled and Completed prefixes for event threads,
+     * made if they don't exist yet and allowed in the forums given as node_ids[].
+     */
+    public function actionPostThreadPrefixes(ParameterBag $params): \XF\Mvc\Reply\AbstractReply
+    {
+        $nodeIds = $this->filter('node_ids', 'array-uint');
+
+        return $this->apiSuccess([
+            'prefixes' => \ObsidianSlicers\TroopTracker\Service\ThreadPrefixes::ensure($nodeIds),
+        ]);
     }
 
     /**
@@ -208,6 +224,8 @@ class TrooperApi extends \XF\Api\Controller\AbstractController
             'version_id' => $addOn ? $addOn->version_id : null,
             // the tracker leaves the roster out of event threads when the forum can show it live
             'event_box' => \ObsidianSlicers\TroopTracker\Service\TrackerApi::isConfigured(),
+            // 1.3.1: the forum makes the event thread prefixes (POST thread-prefixes)
+            'thread_prefixes' => true,
         ]);
     }
 

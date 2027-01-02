@@ -44,9 +44,71 @@ class Setup extends AbstractSetup
         $this->createTrackerCacheTable();
     }
 
+    /**
+     * The Tracker tab, TKIDs and trooper cards start on, and the two widgets are placed; each
+     * shows nothing until the Tracker URL (and, for cards and widgets, the key) is set. TKIDs stay
+     * off while a style still has the old hand-made TKID template edits, which would show every
+     * TKID twice. This runs once, so a widget an admin removes later stays removed.
+     */
+    public function postInstall(array &$stateChanges): void
+    {
+        $this->switchOnForumFeatures();
+    }
+
+    public function postUpgrade($previousVersion, array &$stateChanges): void
+    {
+        // 1.3.0 added these options switched off
+        if ($previousVersion && $previousVersion < 1030170) {
+            $this->switchOnForumFeatures();
+        }
+
+        // Moves the built styles from the simple cache (1.3.0) to the registry now, so an
+        // uninstall before anything reads them doesn't forget them
+        \ObsidianSlicers\TroopTracker\Service\StyleBuilder::builtStyles();
+    }
+
     public function uninstallStep1(): void
     {
         $this->schemaManager()->dropTable('xf_tt_tracker_cache');
+    }
+
+    private function switchOnForumFeatures(): void
+    {
+        $hasOldEdits = (new \ObsidianSlicers\TroopTracker\Service\OldTemplateEdits())->find()->count() > 0;
+
+        \XF::repository('XF:Option')->updateOptions([
+            'ttShowTrackerTab' => 1,
+            'ttShowTrooperCards' => 1,
+            'ttShowTrooperIds' => $hasOldEdits ? 0 : 1,
+        ]);
+
+        $this->placeWidget('tt_event_box', 'thread_view_sidebar', 'Troop');
+        $this->placeWidget('tt_upcoming_troops', 'forum_list_sidebar', 'Upcoming troops');
+    }
+
+    /**
+     * Adds the widget in that position, unless the forum already has one of its kind.
+     */
+    private function placeWidget(string $definitionId, string $position, string $title): void
+    {
+        $finder = \XF::finder('XF:Widget');
+        $exists = $finder->whereOr([['definition_id', $definitionId], ['widget_key', $definitionId]])->total();
+
+        if ($exists > 0) {
+            return;
+        }
+
+        /** @var \XF\Entity\Widget $widget */
+        $widget = \XF::em()->create('XF:Widget');
+        $widget->widget_key = $definitionId;
+        $widget->definition_id = $definitionId;
+        $widget->positions = [$position => 5];
+        $widget->options = [];
+
+        $phrase = $widget->getMasterPhrase();
+        $phrase->phrase_text = $title;
+        $widget->addCascadedSave($phrase);
+        $widget->save();
     }
 
     /**
