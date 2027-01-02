@@ -715,6 +715,14 @@ It installs:
 
   No shell, no other command and no other add-on.
 
+The installer reaches the server with a deploy, so the first time goes like this:
+
+1. Merge to `main`, or run the workflow. The deploy uploads the files to `ADDON_CLONE_DIR`, then its preflight stops with "Nothing was changed" and prints the install command with your paths.
+2. Run that command on the server with `sudo`.
+3. Run the workflow again from **Actions > Deploy to the forum > Run workflow**.
+
+If XenForo shows the add-on with **Action pending** from an earlier failed deploy, clear it first: run the waiting jobs in the admin panel (Tools > Run job), or use **Rebuild** from the add-on's menu. The deploy doesn't repair a half-finished action.
+
 Run it again after changing the forum folder, the web user or PHP, or when `deploy/xf-runner.sh` changes. It ends with the runner's permission check.
 
 Every deploy starts with a permissions preflight and stops with "Nothing was changed" if anything is wrong:
