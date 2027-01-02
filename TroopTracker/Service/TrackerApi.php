@@ -260,6 +260,34 @@ class TrackerApi
      * The tracker's JSON answer, or null when it isn't set up, is unreachable, or has nothing
      * there (a 404 is remembered longer, so threads without an event stay cheap).
      */
+    /**
+     * Each trooper's tracker theme, keyed by tracker id, asked past the cache (Build's member
+     * sync). Null when the tracker can't be reached or doesn't know the question.
+     *
+     * @param array<int, int> $tracker_ids
+     * @return array<int, string>|null
+     */
+    public function trooperThemes(array $tracker_ids): ?array
+    {
+        $themes = [];
+
+        foreach (array_chunk(array_values(array_unique($tracker_ids)), 500) as $chunk) {
+            $url = rtrim((string) \XF::options()->ttTrackerUrl, '/')
+                . '/plugins/xenforo/forum-api/trooper-themes?' . http_build_query(['ids' => implode(',', $chunk)]);
+            [$data, $seconds] = $this->fetch($url);
+
+            if (!is_array($data) || !isset($data['themes']) || !is_array($data['themes'])) {
+                return null;
+            }
+
+            foreach ($data['themes'] as $id => $theme) {
+                $themes[(int) $id] = (string) $theme;
+            }
+        }
+
+        return $themes;
+    }
+
     private function get(string $path, array $query, ?int $event_id = null, bool $tag_by_answer = false): ?array
     {
         $this->stale = false;

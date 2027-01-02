@@ -136,7 +136,31 @@
 				<xf:option name="set_default" value="1" checked="{$followDefault}"
 					label="{{ phrase('tt_make_default_style') }}"
 					hint="{{ phrase('tt_make_default_style_hint') }}" />
+				<xf:option name="match_members" value="1" checked="checked"
+					label="{{ phrase('tt_match_member_styles') }}"
+					hint="{{ phrase('tt_match_member_styles_hint') }}">
+					<xf:dependent>
+						<xf:checkbox>
+							<xf:option name="include_default" value="1"
+								label="{{ phrase('tt_match_member_styles_include_default') }}"
+								hint="{{ phrase('tt_match_member_styles_include_default_hint') }}" />
+						</xf:checkbox>
+					</xf:dependent>
+				</xf:option>
 			</xf:checkboxrow>
+			<xf:if is="$memberSync">
+				<div class="block-row block-row--minor">
+					<xf:if is="$memberSync.error">
+						<div class="blockMessage blockMessage--error">{$memberSync.error}</div>
+					</xf:if>
+					{{ phrase('tt_member_styles_last_sync_x', {
+						'date': date_time($memberSync.date),
+						'moved': number($memberSync.moved),
+						'matched': number($memberSync.matched),
+						'skipped': number($memberSync.skipped)
+					}) }}
+				</div>
+			</xf:if>
 			<xf:submitrow submit="{{ phrase('tt_build_forum_styles') }}" icon="save" />
 		</div>
 	</xf:form>

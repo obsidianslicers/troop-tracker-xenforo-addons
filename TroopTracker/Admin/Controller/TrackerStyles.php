@@ -30,6 +30,8 @@ class TrackerStyles extends AbstractController
             'styles' => $styles,
             'oldEdits' => (new OldTemplateEdits())->find(),
             'followDefault' => StyleBuilder::followsTrackerDefault(),
+            'memberSync' => \XF::app()->simpleCache()->getSet('ObsidianSlicers/TroopTracker')
+                ->getValue(\ObsidianSlicers\TroopTracker\Job\MatchMemberStyles::SUMMARY_KEY),
         ]);
     }
 
@@ -44,6 +46,28 @@ class TrackerStyles extends AbstractController
         }
 
         (new StyleBuilder())->build($themes, (bool) $this->filter('set_default', 'bool'));
+
+        if ($this->filter('match_members', 'bool')) {
+            $default = '';
+
+            foreach ($themes as $theme) {
+                if (!empty($theme['is_default'])) {
+                    $default = (string) $theme['key'];
+                }
+            }
+
+            $jobId = $this->app->jobManager()->enqueueUnique(
+                'ttMatchMemberStyles',
+                'ObsidianSlicers\TroopTracker:MatchMemberStyles',
+                ['include_default' => (bool) $this->filter('include_default', 'bool'), 'default_theme' => $default],
+                true
+            );
+
+            return $this->redirect($this->buildLink('tools/run-job', null, [
+                'only_id' => $jobId,
+                '_xfRedirect' => $this->buildLink('troop-tracker-styles'),
+            ]));
+        }
 
         return $this->redirect($this->buildLink('troop-tracker-styles'), \XF::phrase('tt_forum_styles_built'));
     }
