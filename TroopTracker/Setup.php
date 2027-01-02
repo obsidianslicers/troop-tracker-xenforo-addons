@@ -78,14 +78,14 @@ class Setup extends AbstractSetup
             'ttShowTrooperIds' => $hasOldEdits ? 0 : 1,
         ]);
 
-        $this->placeWidget('tt_event_box', 'thread_view_sidebar');
-        $this->placeWidget('tt_upcoming_troops', 'forum_list_sidebar');
+        $this->placeWidget('tt_event_box', 'thread_view_sidebar', 'Troop');
+        $this->placeWidget('tt_upcoming_troops', 'forum_list_sidebar', 'Upcoming troops');
     }
 
     /**
      * Adds the widget in that position, unless the forum already has one of its kind.
      */
-    private function placeWidget(string $definitionId, string $position): void
+    private function placeWidget(string $definitionId, string $position, string $title): void
     {
         $finder = \XF::finder('XF:Widget');
         $exists = $finder->whereOr([['definition_id', $definitionId], ['widget_key', $definitionId]])->total();
@@ -100,6 +100,10 @@ class Setup extends AbstractSetup
         $widget->definition_id = $definitionId;
         $widget->positions = [$position => 5];
         $widget->options = [];
+
+        $phrase = $widget->getMasterPhrase();
+        $phrase->phrase_text = $title;
+        $widget->addCascadedSave($phrase);
         $widget->save();
     }
 
