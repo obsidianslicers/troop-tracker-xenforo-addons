@@ -23,6 +23,9 @@ class EventBox
         return \XF::app()->templater()->renderTemplate('public:tt_event_box', [
             'event' => $event,
             'eventUrl' => TrackerApi::goUrl($path),
+            // The event page's roster, where each shift's Sign Up is. Inside "to", so it survives
+            // the forum sign-in for someone not yet signed in to the tracker.
+            'signUpUrl' => TrackerApi::goUrl($path . '#mission-roster'),
             'details' => $details,
             'amenitiesHtml' => $details ? self::bbCodeHtml($details['amenities'] ?? '') : '',
             'commentsHtml' => $details ? self::bbCodeHtml($details['comments'] ?? '') : '',

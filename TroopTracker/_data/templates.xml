@@ -260,7 +260,7 @@
 			<span class="ttEventBox-going"><xf:fa icon="fa-check-circle" /> {{ phrase('tt_you_are_going') }}</span>
 			<a href="{$eventUrl}">{{ phrase('tt_view_on_the_tracker') }}</a>
 		<xf:elseif is="$event.is_open" />
-			<xf:button href="{$eventUrl}" class="button--cta" icon="add">{{ phrase('tt_sign_up') }}</xf:button>
+			<xf:button href="{$signUpUrl}" class="button--cta" icon="add">{{ phrase('tt_sign_up') }}</xf:button>
 			<a href="{$eventUrl}">{{ phrase('tt_view_on_the_tracker') }}</a>
 		<xf:else />
 			<a href="{$eventUrl}">{{ phrase('tt_view_on_the_tracker') }}</a>
