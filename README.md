@@ -433,7 +433,7 @@ Troop Tracker calls this after it saves a change to an event. It needs a **super
 
 ### POST `api/trooper-api/trooper-style`
 
-Troop Tracker calls this when a trooper picks a theme. It needs a **super user** API key, `user_id` and `theme` (the tracker's theme key, such as `sith`). The member moves to the Troop Tracker style built for that theme, if they use the forum default or a Troop Tracker style; a member who chose some other forum style keeps it. 404 `style_not_built` when no style is built for the theme.
+Troop Tracker calls this when a trooper picks a theme. It needs a **super user** API key, `user_id` and `theme` (the tracker's theme key, such as `sith`). The member moves to the Troop Tracker style built for that theme, if they use the forum default, a Troop Tracker style, or a style members can no longer choose; a member who chose some other forum style keeps it. 404 `style_not_built` when no style is built for the theme.
 
 ### GET `api/trooper-api/block-user`
 

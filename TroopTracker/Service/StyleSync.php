@@ -28,10 +28,12 @@ class StyleSync
         }
 
         $current = (int) $user->style_id;
-        $trackerStyles = array_map('intval', StyleBuilder::builtStyles());
 
-        // a member who picked some other forum style keeps it
-        if ($current === $styleId || ($current !== 0 && !in_array($current, $trackerStyles, true))) {
+        if ($current === $styleId) {
+            return true;
+        }
+
+        if (self::keepsOwnStyle($current)) {
             return true;
         }
 
@@ -45,6 +47,22 @@ class StyleSync
         }
 
         return true;
+    }
+
+    /**
+     * A member who picked some other forum style keeps it, as long as members can still choose
+     * that style. A style that was turned off or deleted doesn't count as a choice.
+     */
+    private static function keepsOwnStyle(int $styleId): bool
+    {
+        if ($styleId === 0 || in_array($styleId, array_map('intval', StyleBuilder::builtStyles()), true)) {
+            return false;
+        }
+
+        /** @var \XF\Entity\Style|null $style */
+        $style = \XF::em()->find('XF:Style', $styleId);
+
+        return $style !== null && $style->user_selectable;
     }
 
     /**
