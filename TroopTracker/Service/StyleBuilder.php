@@ -191,11 +191,18 @@ class StyleBuilder
         $buttonBg = self::legible($primary, ['#ffffff'], '#000000');
         $buttonHover = self::mix($buttonBg, '#000000', 10);
         $buttonRule = (self::contrast('#ffffff', $primary) ?? 0) >= 3.5
-            ? ".button.button--primary:not(.is-disabled), a.button.button--primary"
+            ? ".button.button--primary:not(.is-disabled), a.button.button--primary,"
+                . " .button.button--cta:not(.is-disabled), a.button.button--cta"
                 . " { background: {$buttonBg}; color: #ffffff; }\n"
-                . ".button.button--primary:not(.is-disabled):hover, a.button.button--primary:hover"
+                . ".button.button--primary:not(.is-disabled):hover, a.button.button--primary:hover,"
+                . " .button.button--cta:not(.is-disabled):hover, a.button.button--cta:hover"
                 . " { background: {$buttonHover}; color: #ffffff; }"
             : '';
+        // Text drawn on the accent colour itself (the current page number) in black or white,
+        // whichever reads
+        $onPrimary = (self::contrast('#ffffff', $primary) ?? 0) >= (self::contrast('#000000', $primary) ?? 0)
+            ? '#ffffff'
+            : '#000000';
 
         $less = <<<LESS
 // Written by Troop Tracker's style builder; building again replaces it.
@@ -207,7 +214,7 @@ class StyleBuilder
 .p-footer { background: {$navbar}; color: fade({$text}, 80%); }
 .p-footer a, .p-footer-linkList a, .p-footer-copyright a, .p-footer .button { color: {$text}; }
 .p-footer-copyright, .p-footer-debug { color: fade({$text}, 70%); }
-.node:not(.node--unread) .node-icon i { color: fade({$text}, 40%); }
+.node:not(.node--unread) .node-icon i { color: fade({$text}, 55%); }
 .button:not(.button--primary):not(.button--cta), a.button:not(.button--primary):not(.button--cta) { color: {$text}; }
 .bbWrapper a, .bbWrapper a.link { color: {$link}; }
 .block-tabHeader .tabs-tab, .tabs--standalone .tabs-tab { color: fade({$text}, 80%); }
@@ -216,6 +223,11 @@ class StyleBuilder
 .block-filterBar .filterBar-filterToggle:hover, .block-filterBar .filterBar-menuTrigger:hover { color: {$text}; background: fade({$text}, 10%); }
 .block-header { background: {$header}; color: {$text}; }
 .block-header a, .block-header a:hover { color: {$headerLink}; }
+.block-filterBar { background: {$header}; color: {$text}; }
+.block-filterBar a, .block-filterBar .filterBar-menuTrigger, .block-filterBar .filterBar-filterToggle { color: {$headerLink}; }
+.pageNav-page.pageNav-page--current, .pageNav-page.pageNav-page--current a { background: {$primary}; color: {$onPrimary}; }
+.fr-toolbar .fr-command.fr-btn, .fr-toolbar .fr-command.fr-btn i, .fr-toolbar .fr-command.fr-btn svg { color: {$text}; fill: {$text}; }
+.fr-toolbar .fr-command.fr-btn.fr-disabled { color: fade({$text}, 40%); }
 {$buttonRule}
 LESS;
 
@@ -407,6 +419,19 @@ LESS;
      * @param array<string, string> $c
      * @return array<string, string>
      */
+    /**
+     * @param array<int, string> $boxes
+     */
+    private function onBoxes(string $color, array $boxes): string
+    {
+        $backgrounds = $boxes;
+        foreach ($boxes as $box) {
+            $backgrounds[] = self::mix($box, $color, 15);
+        }
+
+        return self::legible($color, array_values(array_unique($backgrounds)), '#ffffff');
+    }
+
     private function properties(array $c): array
     {
         $get = fn (string $key, string $fallback): string => $c[$key] ?? $fallback;
@@ -443,7 +468,7 @@ LESS;
             'contentAccentBg' => $cardCap,
             'textColor' => $text,
             'textColorDimmed' => "fade($text, 80%)",
-            'textColorMuted' => "fade($text, 60%)",
+            'textColorMuted' => "fade($text, 70%)",
             'textColorEmphasized' => $get('heading_color', $text),
             'textColorAttention' => $get('warning', '#f1c40f'),
             'linkColor' => $link,
@@ -453,7 +478,8 @@ LESS;
             'borderColorLight' => "fade($border, 60%)",
             'borderColorHeavy' => $border,
             'borderColorAttention' => $primary,
-            'successColor' => self::readable($get('success', '#2ecc71'), $content, '#2ecc71'),
+            // 4.5:1 on the boxes the status pills sit on, pill tint included
+            'successColor' => $this->onBoxes(self::readable($get('success', '#2ecc71'), $content, '#2ecc71'), [$content, $card, $cardCap]),
             'errorColor' => $get('danger', '#e74c3c'),
             'warningColor' => $get('warning', '#f1c40f'),
         ];
