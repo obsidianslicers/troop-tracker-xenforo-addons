@@ -5,8 +5,8 @@ namespace ObsidianSlicers\TroopTracker\Service;
 /**
  * Keeps a trooper's forum style and tracker theme the same. Picking a Troop Tracker style on the
  * forum sets their tracker theme; picking a theme on the tracker puts them on the matching style
- * (the tracker calls POST api/trooper-api/trooper-style), unless they chose another forum style,
- * which is kept. Other forum styles leave the tracker alone, and a change that came from the
+ * (the tracker calls POST api/trooper-api/trooper-style), whatever style they were on, so the two
+ * never drift. Other forum styles leave the tracker alone, and a change that came from the
  * tracker isn't sent back.
  */
 class StyleSync
@@ -33,10 +33,6 @@ class StyleSync
             return true;
         }
 
-        if (self::keepsOwnStyle($current)) {
-            return true;
-        }
-
         self::$fromTracker = true;
 
         try {
@@ -47,22 +43,6 @@ class StyleSync
         }
 
         return true;
-    }
-
-    /**
-     * A member who picked some other forum style keeps it, as long as members can still choose
-     * that style. A style that was turned off or deleted doesn't count as a choice.
-     */
-    private static function keepsOwnStyle(int $styleId): bool
-    {
-        if ($styleId === 0 || in_array($styleId, array_map('intval', StyleBuilder::builtStyles()), true)) {
-            return false;
-        }
-
-        /** @var \XF\Entity\Style|null $style */
-        $style = \XF::em()->find('XF:Style', $styleId);
-
-        return $style !== null && $style->user_selectable;
     }
 
     /**
