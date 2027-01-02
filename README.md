@@ -73,7 +73,7 @@ ObsidianSlicers/TroopTracker/
 
 ### Option A — Admin Panel (recommended for production)
 
-1. Use the release zip from `TroopTracker/_releases/` (e.g. `ObsidianSlicers-TroopTracker-1.3.0.zip`). A plain zip of the add-on folder is rejected as "not a valid add-on": XenForo requires the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`. Build the release with `php cmd.php xf-addon:build-release ObsidianSlicers/TroopTracker`.
+1. Download the zip (e.g. `ObsidianSlicers-TroopTracker-1.3.0.zip`) from the newest release on the [Releases page](https://github.com/obsidianslicers/troop-tracker-xenforo-addons/releases). Use that zip, not GitHub's "Source code" download: XenForo rejects a plain zip of the repository as "not a valid add-on", because it needs the files under `upload/src/addons/ObsidianSlicers/TroopTracker/` with a `hashes.json`.
 2. Log in to **XenForo Admin Panel**.
 3. Go to **Admin > Add-ons > Install/Upgrade from archive**.
 4. Upload the zip and click **Install** or **Upgrade**.
@@ -673,7 +673,9 @@ You can also run it by hand from **Actions > Deploy to the forum > Run workflow*
 
 ### Releasing a new version
 
-Bump the version for any change other garrisons should install: `php cmd.php xf-addon:bump-version ObsidianSlicers/TroopTracker`, or raise `version_id` and `version_string` in `addon.json`. Then build the release zip for them as in [Installation](#installation).
+Bump the version for any change other garrisons should install: `php cmd.php xf-addon:bump-version ObsidianSlicers/TroopTracker`, or raise `version_id` and `version_string` in `addon.json`. When that reaches `main`, the **Publish a release** workflow (`.github/workflows/release.yml`) builds the install zip and publishes it as a GitHub release named after `version_string` (a version with a space, like `1.4.0 Beta 1`, is marked as a pre-release), with the merged pull requests as its notes. A version that already has a release is skipped, so changes without a bump still deploy to the forum but publish nothing.
+
+The zip is built by `deploy/build-release.php`, which needs only PHP with the zip extension, not a XenForo install. It makes the same zip as XenForo's `xf-addon:build-release` (every add-on file except `_output`, `_releases`, `_build` and dot files, plus `hashes.json`), so you can also build one yourself with `php deploy/build-release.php <output folder>`.
 
 ### One-time setup
 
