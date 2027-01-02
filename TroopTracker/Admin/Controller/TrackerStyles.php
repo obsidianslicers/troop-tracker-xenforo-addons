@@ -52,7 +52,13 @@ class TrackerStyles extends AbstractController
     {
         $this->assertPostOnly();
 
-        $count = (new OldTemplateEdits())->remove();
+        $edits = new OldTemplateEdits();
+        $count = $edits->remove();
+
+        // TKIDs were held off only because of these edits (Setup::switchOnForumFeatures)
+        if ($count > 0 && $edits->find()->count() === 0) {
+            \XF::repository('XF:Option')->updateOptions(['ttShowTrooperIds' => 1]);
+        }
 
         return $this->redirect(
             $this->buildLink('troop-tracker-styles'),

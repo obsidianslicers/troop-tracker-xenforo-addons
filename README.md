@@ -101,9 +101,9 @@ The add-on can put a **Tracker** tab in the forum's navigation. Members who clic
 
 1. Go to **Admin > Troop Tracker**.
 2. Set **Tracker URL** to your tracker's address, for example `https://tracker.example.com`.
-3. Turn on **Show Tracker tab**.
+3. **Show Tracker tab** is on from 1.3.1, so the tab appears once the URL is set.
 
-The tab is off until then, so upgrading changes nothing on its own. Rename or move it under **Setup > Public navigation**.
+The tab stays hidden until the URL is set. Rename or move it under **Setup > Public navigation**.
 
 ### Live troops on the forum (1.3.0)
 
@@ -112,13 +112,15 @@ With a read key, the forum can show live tracker data. It needs Troop Tracker's 
 1. On Troop Tracker, open **Command Staff > Plugins**, open the XenForo plugin's settings and set a long random **Forum read key**.
 2. On the forum, go to **Admin > Troop Tracker**, set **Tracker URL**, and paste the same key into **Tracker read key**.
 
-Then any of these can be turned on:
+The Tracker tab, TKIDs and trooper cards are on from 1.3.1 (installing or upgrading switches them on) and show nothing until the Tracker URL, and for cards the key, is set. TKIDs stay off while a style still has the old hand-made TKID edits; removing those on **Appearance > Troop Tracker styles** switches them on. Each can be turned off under **Admin > Troop Tracker**.
+
+What the forum can show:
 
 - **Event box in a post:** `[TROOPTRACKER=123][/TROOPTRACKER]` shows event 123's status, each shift with spots left and its roster, a **Sign up** button, and the event's details (location, website, attendees, parking, blasters, amenities, organizer comments). A member already going sees "You're going". The details show only to members who can read the event's own forum thread, so the tag in another forum shows none. Threads the tracker makes with this box keep only the event's name, address and a tracker link as text, for forum search, alert emails and quotes.
 - **Event box widget:** add the **Troop Tracker: event box** widget to the *Thread view: Sidebar* position under **Appearance > Widgets**. It shows the box on any thread a tracker event is linked to, and nothing on other threads.
 - **Upcoming troops widget:** add **Troop Tracker: upcoming troops** anywhere (the forum list sidebar works well) and pick how many troops to show.
-- **TKIDs:** turn on **Show TKIDs on posts, profiles and tooltips**. Each member's TKID and name, linked to their service record, then show under their name on posts, on their profile and in their member tooltip. It uses the `trackerid`, `tkid` and `fullname` custom fields that the tracker's user sync fills in, and needs only the Tracker URL. This replaces the template edits the old setup steps had you make by hand. If your styles still have them, **Appearance > Troop Tracker styles** lists them and can remove just those blocks.
-- **Trooper cards:** turn on **Show trooper cards on posts** to add each member's troop count to their card on posts and their profile. This needs the read key. Minors, troopers who aren't active, and troopers who turned their card off on the tracker never get a count.
+- **TKIDs** (**Show TKIDs on posts, profiles and tooltips**): each member's TKID and name, linked to their service record, then show under their name on posts, on their profile and in their member tooltip. It uses the `trackerid`, `tkid` and `fullname` custom fields that the tracker's user sync fills in, and needs only the Tracker URL. This replaces the template edits the old setup steps had you make by hand. If your styles still have them, **Appearance > Troop Tracker styles** lists them and can remove just those blocks.
+- **Trooper cards** (**Show trooper cards on posts**): adds each member's troop count to their card on posts and their profile. This needs the read key. Minors, troopers who aren't active, and troopers who turned their card off on the tracker never get a count.
 
 Every link opens the tracker through `/go`, so members arrive signed in. Answers from the tracker are kept for 5 minutes in the `xf_tt_tracker_cache` table (30 minutes for a thread with no event), so a busy thread costs the tracker one request, and a slow tracker holds a page up for at most 3 seconds. When a sign-up, cancellation, status change or edit is saved, the tracker clears that one event (`POST api/trooper-api/event-cache`), so the box shows it on the next page view; if that call fails, the 5 minutes still apply. While the tracker can't be reached, the box shows the last answer it got, with a warning. An hourly cron entry removes answers that expired over a week ago.
 
